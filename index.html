@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genesis Tales</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Genesis Tales">
+<meta name="theme-color" content="#07070a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@900&family=Bungee&family=Orbitron:wght@900&family=Michroma&family=Cormorant+Garamond:ital,wght@1,700&family=MedievalSharp&family=Uncial+Antiqua&family=Audiowide&family=Metal+Mania&family=Kaushan+Script&family=Racing+Sans+One&family=Bangers&family=Rubik+Glitch&family=Black+Ops+One&family=Syncopate:wght@700&family=New+Rocker&family=Pirata+One&family=Creepster&family=Saira+Stencil+One&family=Zen+Dots&family=Cinzel:wght@900&family=Marcellus+SC&family=Rubik+Mono+One&family=Great+Vibes&family=Audiowide&display=swap" rel="stylesheet">
+<style>
+/* VOICE: épique, sombre, premium — la nuit d'un univers de héros.
+   IDEA: un classeur de collection de cartes, le codex du Genesis Verse.
+   PICTURE: les cartes elles-mêmes, en éventail puis en grille.
+   COLOUR and TYPE: noir du logo, crème, or ; une teinte par faction. Oxanium + Manrope.
+   LAYOUT: logo, éventail, onglets, contenu ; une colonne sur téléphone. */
+:root{color-scheme:dark;--bg:#07070a;--bg2:#111116;--line:#26262e;--ink:#f6f1e3;--mute:#a9a59a;--gold:#f7be38;
+--heros:#3d8bff;--mystics:#e5383b;--axiome:#aeb8c6;
+--r-c:#9aa0a8;--r-r:#2ec4b6;--r-e:#ff4d8d;--r-l:#f7be38}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.ox{font-family:Oxanium,Manrope,sans-serif}
+a{color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,.card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{overflow:hidden;text-align:center;padding-top:28px;background:radial-gradient(70% 60% at 50% 0%,#2a2210 0%,transparent 70%)}
+header.top img{width:min(420px,78vw);height:auto;display:block;margin:0 auto;mix-blend-mode:lighten}
+.tag{color:var(--mute);margin:8px 0 0;font-size:15px}
+.homemain{display:flex;flex-direction:column;align-items:center;gap:0;margin:2px 0 10px}
+.homemain small{color:var(--mute);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.homemain b{font-size:28px;line-height:1.15}
+.fan .card.fanmain{filter:drop-shadow(0 0 18px rgba(247,190,56,.7))}
+.xpl .mn{color:var(--gold);font-size:12px;margin-left:4px}
+.fan{position:relative;height:clamp(250px,42vw,400px);max-width:720px;margin:12px auto 0}
+.fan .card{position:absolute;left:50%;bottom:10px;width:clamp(140px,24vw,220px);transform-origin:50% 120%;transition:transform .5s}
+nav.tabs{position:sticky;top:0;z-index:5;background:rgba(7,7,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.tabs button{flex:none;background:none;border:0;padding:14px 16px;min-height:48px;color:var(--mute);font-family:Oxanium;font-weight:700;font-size:16px;border-bottom:3px solid transparent}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.view[hidden]{display:none}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.chip{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+input[type=search]{flex:1 1 200px;background:var(--bg2);border:1px solid var(--line);border-radius:99px;color:var(--ink);padding:10px 16px;font:16px Manrope;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.empty{color:var(--mute);padding:30px 0}
+/* carte */
+.card{position:relative;aspect-ratio:5/7;border-radius:14px;border:3px solid var(--rar);background:#000;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06) inset;cursor:pointer;transition:transform .2s;padding:0;display:block;width:100%;text-align:left}
+.grid .card:hover{transform:translateY(-4px)}
+.card .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .cost,.card .pow{position:absolute;top:6px;width:clamp(30px,22%,46px);aspect-ratio:1;display:grid;place-items:center;font:800 clamp(16px,2.4vw,22px) Oxanium;z-index:2}
+.card .cost{left:6px;border-radius:50%;background:#0d1b33;border:2px solid #7fb2ff;color:#fff}
+.card .pow{right:6px;background:var(--gold);color:#1a1300;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.card .nm{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.92) 45%);z-index:2;text-align:center}
+.card .nm b{display:block;font:700 clamp(14px,2vw,18px)/1.1 Oxanium;text-transform:uppercase;letter-spacing:.02em}
+.card .nm span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.card .gem{position:absolute;left:50%;top:7px;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:var(--rar);z-index:2;box-shadow:0 0 8px var(--rar)}
+/* fiche */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:18px;max-width:880px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;padding:24px;position:relative}
+.sheet .card{cursor:default}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;z-index:3}
+.sheet h3{font-size:32px;line-height:1.05;margin:0 40px 2px 0}
+.who{color:var(--mute);margin:0 0 14px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
+.ability{background:#000;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.ability b{color:var(--gold)}
+.sheet h4{font:700 15px Oxanium;color:var(--gold);margin:14px 0 4px}
+.sheet p{margin:0}
+.todo{color:var(--mute);font-size:14px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.navb{display:flex;gap:8px;margin-top:16px}
+.navb button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+/* factions, lieux, jeu */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px;position:relative;overflow:hidden}
+.panel h3{font-size:24px;margin:0 0 6px}
+.panel .tint{position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.panel p{color:var(--mute);margin:0 0 12px}
+.roster{display:flex;flex-wrap:wrap;gap:6px}
+.roster button{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:36px;font-size:14px}
+.loc{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;align-items:start}
+.loc svg{width:76px;height:76px;border-radius:14px}
+.loc .eff{margin-top:8px;font-size:14px;color:var(--ink);background:#000;border-radius:8px;padding:8px 10px;border:1px solid var(--line)}
+.loc .eff b{color:var(--gold)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:20px 0}
+.rule{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px}
+.rule .n{font:800 34px/1 Oxanium;color:var(--gold)}
+.rule h3{font-size:18px;margin:8px 0 4px}
+.rule p{margin:0;color:var(--mute);font-size:15px}
+.soon{border:1px dashed var(--gold);border-radius:14px;padding:18px;color:var(--ink)}
+.btn{background:var(--gold);color:#1a1300;border:0;border-radius:12px;padding:10px 18px;font:800 16px Oxanium;min-height:44px}
+.btn:disabled{opacity:.4}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+header.top .btn{margin-top:8px;padding:12px 28px;font-size:18px}
+#v-jeu .btn{margin-bottom:8px}
+#duel{position:fixed;inset:0;z-index:15;background:radial-gradient(80% 50% at 50% 50%,#15131c,var(--bg));display:flex;flex-direction:column;overflow:hidden}
+#duel[hidden]{display:none}
+.dtop{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:#000}
+.dtop .ox{font-size:18px}.dtop .en{margin-left:auto;color:var(--mute);font-size:15px}.dtop .en b{color:#7fb2ff;font:800 22px Oxanium;margin-left:4px}
+.x2{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);font-size:22px}
+.pickwrap{padding:24px 16px;max-width:720px;margin:0 auto;width:100%;overflow:auto}
+.picks{display:grid;gap:12px}
+.pick{text-align:left;background:var(--bg2);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:16px 18px;min-height:64px}
+.pick b{display:block;font:800 22px Oxanium;color:var(--c)}.pick span{color:var(--mute);font-size:14px}
+#duel-game{flex:1;display:flex;flex-direction:column;min-height:0}
+#duel-game[hidden],#duel-pick[hidden]{display:none}
+.msg{margin:0;padding:8px 14px;text-align:center;font-size:14px;color:var(--ink);min-height:48px;background:#0c0c10;border-bottom:1px solid var(--line)}
+.board{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;max-width:760px;margin:0 auto;width:100%;align-content:center}
+.col{display:flex;flex-direction:column;gap:6px}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-height:128px;padding:4px;border-radius:10px;border:1px dashed transparent}
+.side.ai{align-content:end}.side.me{align-content:start;border-color:var(--line)}
+.side.me.can{border-color:var(--gold);background:rgba(247,190,56,.08)}
+.mini{position:relative;aspect-ratio:5/7;border-radius:6px;overflow:hidden;border:2px solid var(--fc);background:#000;padding:0;display:block;width:100%}
+.mini img,.mini svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mini .mp{position:absolute;right:2px;bottom:2px;background:var(--gold);color:#1a1300;font:800 13px/1 Oxanium;min-width:20px;height:20px;border-radius:5px;display:grid;place-items:center;padding:0 3px}
+.mini .mp.up{background:#3ddc84}.mini .mp.down{background:#ff5a5a;color:#fff}
+.mini.staged{opacity:.55;border-style:dashed}.mini.sel{outline:3px solid var(--gold)}
+.mini.back{display:grid;place-items:center;border:2px solid #e0b04a;background:#1a1408;color:#e0b04a;font:800 18px Oxanium;aspect-ratio:5/7;border-radius:6px}
+.mini.new{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(1.35);filter:brightness(2.2)}to{transform:none;filter:none}}
+.loc{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;min-height:96px;padding:6px 4px;border-radius:12px;border:1px solid var(--lc);background:linear-gradient(180deg,#000,color-mix(in srgb,var(--lc) 25%,#000),#000)}
+.loc.hid{border-style:dashed;opacity:.6}
+.loc .ln{font:700 14px/1.1 Oxanium;text-align:center;text-shadow:0 1px 3px #000,0 0 8px #000}
+.loc.art{background-size:cover;background-position:center}
+.loc.art .tt{text-shadow:0 1px 3px #000,0 0 6px #000}
+.locp{padding:0;overflow:hidden;position:relative}
+.locimg{display:block;width:100%;aspect-ratio:5/3;object-fit:cover;border-bottom:2px solid var(--lc)}
+.locx{padding:14px 16px 16px}
+#lieux{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.loc .tt{font:800 20px/1 Oxanium;color:var(--mute)}.loc .tt.win{color:var(--gold)}
+.loc .tag{font-size:12px;background:#000;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mute)}
+.hand{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 14px;border-top:1px solid var(--line);background:#000;min-height:144px}
+.hw{flex:none;width:84px;transition:transform .15s}
+.hw .card{border-width:2px;border-radius:9px}
+.hw .card .cost,.hw .card .pow{width:24px;font-size:14px;top:3px}.hw .card .cost{left:3px}.hw .card .pow{right:3px}
+.hw .card .nm{padding:14px 3px 4px}.hw .card .nm b{font-size:11px}.hw .card .nm span,.hw .card .gem{display:none}
+.hw.sel{transform:translateY(-10px)}.hw.sel .card{outline:3px solid var(--gold)}
+.hw.no .card{filter:grayscale(.8) brightness(.55)}
+.mute{color:var(--mute)}
+#duel-end{position:absolute;inset:0;z-index:20;overflow:auto;display:grid;place-items:center;background:rgba(0,0,0,.75);padding:16px}
+#duel-end[hidden]{display:none}
+.endbox{position:relative;z-index:1;background:var(--bg2);border:1px solid var(--gold);border-radius:18px;padding:24px;max-width:380px;width:100%;text-align:center}
+.endbox .sn{display:flex;gap:10px;align-items:center;text-align:left;margin-top:14px;font-style:italic}.endbox .sn .navslot{width:40px;height:40px}.endbox .sn p{margin:0}
+.endbox h3{font-size:36px;margin:0 0 10px;color:var(--gold)}.endbox .row{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.mini img{transform:scale(1.45);transform-origin:50% 6%}
+.mini.hit{animation:shake .45s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.mini .fl{position:absolute;left:50%;top:30%;transform:translateX(-50%);font:800 22px Oxanium;text-shadow:0 2px 6px #000;animation:float 1.1s ease-out forwards;pointer-events:none}
+.fl.pos{color:#3ddc84}.fl.neg{color:#ff5a5a}
+@keyframes float{from{opacity:0;transform:translate(-50%,6px)}20%{opacity:1}to{opacity:0;transform:translate(-50%,-26px)}}
+.nav{width:100%;height:100%;display:block}
+.navslot{flex:none;width:52px;height:52px;border-radius:50%;box-shadow:0 0 18px rgba(247,190,56,.45);display:block}
+#narr{position:fixed;left:12px;right:12px;top:64px;z-index:30;max-width:460px;margin:0 auto;display:flex;gap:12px;align-items:center;background:rgba(10,9,16,.96);border:1px solid rgba(247,190,56,.5);border-radius:16px;padding:10px 14px;pointer-events:none}
+#narr[hidden]{display:none}#narr b{color:var(--gold);font-size:14px}#narr p{margin:2px 0 0;font-size:15px;font-style:italic}
+#narr.in,.cbox.in{animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-10px)}}
+#coach{position:fixed;inset:0;z-index:40;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cbox button{touch-action:manipulation;cursor:pointer;position:relative;z-index:2}
+#coach[hidden]{display:none}
+#coach.center{background:rgba(0,0,0,.78);display:grid;place-items:center;padding:16px}
+.spot{position:fixed;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 9999px rgba(0,0,0,.78);transition:all .3s;pointer-events:none}
+.cbox{position:fixed;z-index:1;cursor:default;left:16px;right:16px;max-width:440px;margin:0 auto;background:#0d0c14;border:1px solid var(--gold);border-radius:18px;padding:16px 18px;box-shadow:0 20px 60px #000}
+#coach.center .cbox{position:static;width:100%}
+.chead{display:flex;align-items:center;gap:12px}.chead b{color:var(--gold);font-size:17px}.cn{margin-left:auto;color:var(--mute);font-size:13px}
+.ct{margin:12px 0 14px;font-size:16px;line-height:1.5}
+.cx{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;touch-action:manipulation}
+.cbox .row{display:flex;gap:10px;justify-content:flex-end}
+.splash{position:absolute;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;background:radial-gradient(60% 45% at 50% 42%,rgba(247,190,56,.22),rgba(0,0,0,.82) 70%);text-align:center}
+.splash.foe{background:radial-gradient(60% 45% at 50% 42%,rgba(229,56,59,.25),rgba(0,0,0,.82) 70%)}
+.splash[hidden]{display:none}
+.splash .sc{width:min(190px,48vw)}
+.splash .sc .card{cursor:pointer}
+.splash .mini.big{width:100%;font-size:60px}
+.splash .st{font-size:24px;margin-top:6px}.splash .se{margin:0;max-width:340px;color:var(--ink);font-size:16px}
+.splash .sn{display:flex;gap:10px;align-items:center;max-width:380px;background:rgba(10,9,16,.92);border:1px solid rgba(247,190,56,.45);border-radius:14px;padding:8px 12px;margin-top:6px}
+.splash .sn[hidden]{display:none}
+.splash .sn p{margin:0;font-style:italic;font-size:15px;text-align:left}.splash .sn .navslot{width:40px;height:40px}
+.splash.in .sc{animation:flipin .55s cubic-bezier(.2,.9,.3,1.2)}
+.splash.in .st,.splash.in .se,.splash.in .sn{animation:rise .4s .2s both}
+.splash.out{opacity:0;transition:opacity .2s}
+@keyframes flipin{from{transform:perspective(700px) rotateY(90deg) scale(.4);filter:brightness(3)}60%{filter:brightness(1.6)}to{transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.splash.in .sc,.splash.in .st,.splash.in .se,.splash.in .sn,#narr.in,.cbox.in,.mini .fl,.mini.hit,.mini.new{animation:none}}
+#d-emax{color:var(--mute);font:700 15px Oxanium;margin-left:2px}
+#guide{display:flex;gap:10px;align-items:center;padding:8px 12px;background:#0d0c14;border-top:1px solid rgba(247,190,56,.55)}
+#guide[hidden]{display:none}#guide p{margin:0;font-size:14px;line-height:1.4;flex:1}#guide .navslot{width:38px;height:38px}
+.gskip{flex:none;background:none;border:1px solid var(--line);border-radius:8px;color:var(--mute);font-size:13px;padding:6px 8px;min-height:36px}
+.pulse{animation:pulse 1.1s ease-in-out infinite}
+.btn.pulse,.side.me.pulse,.mini.pulse{outline:3px solid var(--gold);outline-offset:2px}
+.hw.pulse .card{outline:3px solid var(--gold);outline-offset:2px}
+@keyframes pulse{50%{box-shadow:0 0 22px rgba(247,190,56,.75);outline-color:rgba(247,190,56,.35)}}
+.hw{position:relative}.hw .lock{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.8);display:grid;place-items:center;color:#ff8a8a;pointer-events:none}
+.hw .lock svg{width:16px;height:16px;fill:currentColor}
+.hw.no .card .cost{background:#3a0d0d;border-color:#ff5a5a}
+.side.me.off{opacity:.55}
+.why{grid-column:1/-1;align-self:center;text-align:center;font-size:13px;color:#ffb0b0;border:1px dashed #6b2b2b;border-radius:8px;padding:6px 4px}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.col-top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px}
+.ec{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--gold);border-radius:99px;padding:8px 16px}
+.ec b{font:800 24px Oxanium;color:var(--gold)}.ec span:last-child{color:var(--mute);font-size:14px}
+.ecs{width:18px;height:18px;background:var(--gold);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.prog{flex:1 1 160px;font-size:14px;color:var(--mute)}.prog b{color:var(--ink);font:800 18px Oxanium}
+.bar,.mb{display:block;height:8px;background:#1c1c24;border-radius:99px;overflow:hidden;margin-top:6px}.bar i,.mb i{display:block;height:100%;background:var(--gold)}
+.mis{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:20px}
+.mis h3{font-size:18px;margin:0 0 8px}
+.mi{display:grid;grid-template-columns:minmax(0,1fr) 80px auto;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.mi .mb{margin:0}.mi b{font-size:14px;color:var(--gold);white-space:nowrap}.mi.ok span:first-child{color:var(--mute);text-decoration:line-through}
+.cw{position:relative;cursor:pointer}.cw.lockd .card{filter:grayscale(1) brightness(.3)}
+.cw .qm{position:absolute;inset:0;display:grid;place-items:center;font:800 40px Oxanium;color:#5a5a66;pointer-events:none}
+.cw .cnt{position:absolute;right:6px;bottom:44px;background:var(--gold);color:#1a1300;font:800 13px Oxanium;border-radius:6px;padding:2px 6px;z-index:3}
+.gain{color:var(--gold);font-weight:700;margin:8px 0 0}
+#pack{position:fixed;inset:0;z-index:25;background:radial-gradient(70% 50% at 50% 45%,#2a2210,#07070a 75%);display:flex;flex-direction:column;align-items:center;overflow:auto}
+#pack[hidden]{display:none}
+.pk-top{align-self:stretch;display:flex;align-items:center;gap:12px;padding:8px 12px}
+#pk-guide{display:flex;gap:10px;align-items:center;max-width:460px;margin:0 12px;background:#0d0c14;border:1px solid rgba(247,190,56,.55);border-radius:14px;padding:8px 12px}
+#pk-guide[hidden]{display:none}#pk-guide p{margin:0;font-size:14px}#pk-guide .navslot{width:38px;height:38px}
+#pk-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;width:100%}
+.pack{background:none;border:0;padding:0;width:min(220px,55vw);filter:drop-shadow(0 0 30px rgba(247,190,56,.35))}
+.pack svg{width:100%;display:block}.pack.burst{animation:burst .65s ease-in forwards}
+@keyframes burst{30%{transform:scale(1.08) rotate(-3deg)}60%{transform:scale(1.1) rotate(3deg);filter:brightness(2) drop-shadow(0 0 40px #f7be38)}to{transform:scale(1.6);opacity:0}}
+.pk-hint{color:var(--mute);margin-top:12px}
+.pk-row{display:grid;grid-template-columns:repeat(4,minmax(0,170px));gap:14px;justify-content:center;width:100%}
+@media(max-width:640px){.pk-row{grid-template-columns:repeat(2,minmax(0,150px))}}
+.fc{position:relative;display:block;cursor:pointer;aspect-ratio:5/7;background:none;border:0;padding:0;perspective:900px;border-radius:14px;animation:deal .45s both}
+.fc:nth-child(2){animation-delay:.08s}.fc:nth-child(3){animation-delay:.16s}.fc:nth-child(4){animation-delay:.24s}
+@keyframes deal{from{transform:translateY(40px) scale(.8);opacity:0}}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s cubic-bezier(.3,1.3,.5,1);border-radius:14px}
+.fc .front{transform:rotateY(180deg)}.fc.on .back{transform:rotateY(-180deg)}.fc.on .front{transform:rotateY(0)}
+.cback{width:100%;height:100%;border-radius:14px;border:3px solid #3a2e10;overflow:hidden}.cback svg{width:100%;height:100%;display:block}
+.fc.on.r-r .front{box-shadow:0 0 24px #2ec4b6}.fc.on.r-e .front{box-shadow:0 0 30px #ff4d8d}.fc.on.r-l .front{box-shadow:0 0 44px 6px #f7be38}
+.fc .card{cursor:pointer;pointer-events:none}.fc .face>.card{position:absolute;inset:0;height:100%}
+.tagn,.tagd{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);white-space:nowrap;font:700 12px Manrope;border-radius:99px;padding:3px 10px;z-index:3}
+.tagn{background:var(--gold);color:#1a1300}.tagd{background:#1c1c24;color:var(--mute);border:1px solid var(--line)}
+#pk-foot{padding:18px 16px 28px;text-align:center}#pk-foot .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pk-sum{margin:0 0 12px;font-weight:700}
+.excl{display:inline-block;margin:0 0 12px;font-size:13px;font-weight:700;color:#1a1300;background:var(--gold);border-radius:99px;padding:3px 10px}
+.arc{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:18px}
+.arc .ban{position:relative;min-height:220px;background:#000}.arc .ban img,.arc .ban svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.arc .inf{padding:18px 18px 18px 0}.arc h3{font-size:26px;margin:0 0 4px}.arc p{color:var(--mute);margin:0 0 12px}
+.arc.soon{opacity:.55}.arc.soon .ban{filter:grayscale(1)}
+.chs{display:grid;gap:8px}
+.ch{display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:56px;width:100%}
+.ch .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 16px Oxanium;background:#1c1c24;color:var(--mute)}
+.ch b{display:block;font:700 16px Oxanium}.ch small{display:block;color:var(--mute);font-size:13px}
+.ch .st{margin-left:auto;font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
+.ch.done .no{background:var(--gold);color:#1a1300}.ch.next{border-color:var(--gold)}.ch.next .no{background:#2a2210;color:var(--gold)}
+.ch.lock{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){.arc{grid-template-columns:1fr}.arc .ban{min-height:170px}.arc .inf{padding:0 16px 16px}}
+#story{position:fixed;inset:0;z-index:26;background:#000;display:flex;flex-direction:column}
+#story[hidden]{display:none}
+.st-img{position:relative;flex:1 1 52%;min-height:180px;overflow:hidden;background:radial-gradient(60% 60% at 50% 40%,#2a2210,#000)}
+.st-img img,.st-img svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;animation:kb 9s ease-out both}
+.st-img::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,#000)}
+@keyframes kb{from{transform:scale(1.12)}to{transform:scale(1)}}
+.st-body{flex:0 0 auto;padding:16px 18px 22px;max-width:640px;margin:0 auto;width:100%}
+.st-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}.st-top b{color:var(--gold);font-size:17px}.st-top .navslot{width:44px;height:44px}
+#st-text{font-size:18px;line-height:1.55;min-height:5.5em;font-style:italic}
+#st-text.rule{font-style:normal}#st-text .rbox{border:1px solid var(--gold);border-radius:14px;padding:12px 14px;background:#0d0c14;font-size:16px}
+#st-text .rbox b{display:block;color:var(--gold);font:800 18px Oxanium;margin-bottom:4px}
+#st-text .rw{display:flex;gap:14px;align-items:center;font-style:normal}#st-text .rw .card{width:110px;flex:none}
+#st-text.in{animation:rise .4s ease-out}
+.st-body .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.phase{margin-bottom:28px}.phase.soon{opacity:.5}.ph{font-size:28px;margin:0 0 4px;color:var(--gold)}
+.kick{display:block;color:var(--gold);font:700 13px Oxanium;margin-bottom:2px}
+.evt{display:flex;gap:14px;align-items:center;border:1px dashed var(--gold);border-radius:16px;padding:16px 18px;background:#0d0c14}
+.evt b{font:800 18px Oxanium}.evt p{margin:2px 0 0;color:var(--mute);font-size:14px}.evt .ecs{flex:none;width:26px;height:26px}.evt .st{margin-left:auto;color:var(--mute);font-size:13px;font-weight:700}
+.flipw{display:flex;flex-direction:column;align-items:center;gap:8px}
+.flipc{width:100%;aspect-ratio:5/7;perspective:1000px;cursor:pointer}
+.fin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.25,.5,1)}
+.flipc.on .fin{transform:rotateY(180deg)}
+.ff,.fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fb{transform:rotateY(180deg)}
+.ff .card{pointer-events:none;height:100%}
+.fliph{margin:0;color:var(--mute);font-size:13px}
+.cardback{position:relative;width:100%;height:100%;aspect-ratio:5/7;border-radius:14px;border:3px solid #5a4614;background:radial-gradient(70% 55% at 50% 42%,#2a2210,#07070a 75%);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.cardback .cb-orn{position:absolute;inset:0;width:100%;height:100%}
+.cardback img{position:absolute;left:14%;right:14%;bottom:11%;width:72%;mix-blend-mode:lighten}
+@media(max-width:640px){.sheet>.flipw{max-width:240px;margin:0 auto;width:100%}}
+.cb-id{position:absolute;left:8%;right:8%;top:8%;display:flex;align-items:center;gap:8px}
+.cb-id b{flex:1;text-align:center;font:700 clamp(13px,3.6vw,17px)/1.1 Oxanium;text-transform:uppercase;color:var(--ink)}
+.cb-k,.cb-p{flex:none;width:34px;height:34px;display:grid;place-items:center;font:800 17px Oxanium}
+.cb-k{border-radius:50%;background:#0d1b33;border:2px solid #7fb2ff;color:#fff}
+.cb-p{background:var(--gold);color:#1a1300;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+/* Retournement sans face arrière 3D : demi-tour, échange des faces, demi-tour (fluide et fiable sur iPhone) */
+.fin{transform-style:flat!important;transition:none!important;will-change:transform}
+.flipc.on .fin{transform:none!important}
+.ff,.fb{backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
+.fb{transform:none!important;display:none}.flipc.on .fb{display:block}.flipc.on .ff{display:none}
+.fc{will-change:transform}
+.fc .face{transform:none!important;transition:none!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
+.fc .front{display:none}.fc.on .front{display:block}.fc.on .back{display:none}
+.mst{background:#0d0c14;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mst-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.mst-h b{font:800 17px Oxanium}
+.ttl{font-size:13px;font-weight:700;color:#1a1300;background:var(--gold);border-radius:99px;padding:2px 10px}
+.mst small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+.dfs{list-style:none;padding:0;margin:10px 0}.dfs li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0}.dfs li b{color:var(--gold);white-space:nowrap}.dfs li.ok span{text-decoration:line-through;color:var(--mute)}
+.mnote{color:var(--mute);font-size:13px;margin:8px 0 0}
+.card.m2{box-shadow:0 0 0 2px #d6dde8,0 10px 30px rgba(0,0,0,.6)}
+.card.m3,.card.m4,.card.m5{box-shadow:0 0 0 2px #f7be38,0 0 18px rgba(247,190,56,.55),0 10px 30px rgba(0,0,0,.6)}
+.card.m4::after,.card.m5::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,60,210,.22) 42%,rgba(60,255,235,.22) 50%,rgba(255,240,60,.2) 58%,transparent 70%);background-size:260% 100%;mix-blend-mode:screen;animation:holo 4.5s linear infinite}
+.card.m5 .art{filter:hue-rotate(-28deg) saturate(1.4) contrast(1.08)}
+.card.m5::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 18%,#fff,transparent),radial-gradient(1px 1px at 40% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 82% 52%,#fff,transparent),radial-gradient(1px 1px at 12% 70%,#fff,transparent);opacity:.8}
+@keyframes holo{from{background-position:130% 0}to{background-position:-130% 0}}
+.mini.m2{box-shadow:0 0 0 2px #d6dde8}.mini.m3,.mini.m4,.mini.m5{box-shadow:0 0 0 2px #f7be38,0 0 10px rgba(247,190,56,.6)}
+.splash.mx .sc{filter:drop-shadow(0 0 30px rgba(247,190,56,.9))}
+.splash.mx::before{content:"";position:absolute;left:50%;top:40%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(247,190,56,.18) 0 6deg,transparent 6deg 18deg);animation:rays 2.4s linear;pointer-events:none;border-radius:50%;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
+@keyframes rays{from{transform:rotate(0) scale(.6);opacity:0}20%{opacity:1}to{transform:rotate(40deg) scale(1.1);opacity:0}}
+.xpl{text-align:left;background:#0d0c14;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.xpl b{color:var(--gold)}.xpl .up{color:#3ddc84;font-weight:700}.xpl div{padding:2px 0}
+.mainbox{display:flex;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--gold);border-radius:16px;padding:12px 14px;margin-bottom:16px}
+.mainbox .card{width:86px;flex:none}.mainbox b{font:800 18px Oxanium}.mainbox small{display:block;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.card.m4::after,.card.m5::after,.splash.mx::before{animation:none}}
+.logo{display:inline-block;padding:.08em .12em;line-height:1.1;font-weight:400}
+.gt{-webkit-background-clip:text;background-clip:text;color:transparent}
+.lg-lv{font-family:'Cinzel Decorative',serif;font-weight:900;background:linear-gradient(180deg,#fff6c9,#f7be38 55%,#c47a12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #1f4fbf) drop-shadow(0 0 10px rgba(61,139,255,.55))}
+.lg-mp{font-family:'Cinzel Decorative',serif;font-weight:900;background:linear-gradient(180deg,#fff3c4,#ffc83d 45%,#c8102e 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #1a0a0a) drop-shadow(0 0 12px rgba(255,200,61,.6))}
+.lg-tl{font-family:Bungee,sans-serif;transform:skewX(-6deg);background:linear-gradient(180deg,#f4e8ff,#a974ff 50%,#4a1fa8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(169,116,255,.7))}
+.lg-lg{font-family:Michroma,sans-serif;letter-spacing:.1em;text-transform:uppercase;font-size:.8em;background:linear-gradient(180deg,#ffe0f2,#ff4d9d 60%,#8c1050);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 6px rgba(255,77,157,.45))}
+.lg-ss{font-family:Orbitron,sans-serif;font-weight:900;text-transform:uppercase;background:linear-gradient(180deg,#fffbe6,#ffd166 45%,#ff7b00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(255,140,0,.65))}
+.lg-fw{font-family:Orbitron,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.06em;background:linear-gradient(180deg,#ffe066,#f5b301 38%,#e0262b 62%,#8e0f14);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #111) drop-shadow(0 0 8px rgba(224,38,43,.55))}
+.fx-wall{clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:repeating-linear-gradient(60deg,rgba(245,179,1,.0) 0 10px,rgba(245,179,1,.55) 10px 12px),radial-gradient(circle,rgba(224,38,43,.45),rgba(224,38,43,.1) 70%);animation:fxsil .8s ease-out forwards}
+.lg-hg{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;background:linear-gradient(180deg,#fffdf0,#ffe9a8 45%,#e6b33a 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #1e3a2a) drop-shadow(0 0 12px rgba(255,214,110,.75))}
+.fx-hope{border-radius:50%;border:2px solid #ffe08a;box-shadow:0 0 16px #ffd36b,inset 0 0 12px #ffe9a8;animation:fxq .9s ease-out forwards}
+.fx-hope::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;font:800 34px/1 Oxanium;color:#fff6d0;text-shadow:0 0 10px #ffd36b}
+.lg-se{font-family:MedievalSharp,serif;background:linear-gradient(180deg,#ffe1e1,#ff5a5f 50%,#8a0f12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #b8860b) drop-shadow(0 0 10px rgba(229,56,59,.7))}
+.lg-me{font-family:'Uncial Antiqua',serif;color:#cfe8ff;text-shadow:0 0 14px rgba(143,211,255,.75)}
+.lg-an{font-family:Audiowide,sans-serif;text-transform:uppercase;background:linear-gradient(180deg,#fff0ff,#d58cff 50%,#6a1fb5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(213,140,255,.7))}
+.lg-ch{font-family:'Metal Mania',serif;color:#4ff0a8;text-shadow:0 0 12px rgba(40,220,140,.65)}
+.lg-br{font-family:'Kaushan Script',cursive;background:linear-gradient(180deg,#f0feff,#6fe0f0 60%,#1d9fb5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(111,224,240,.6))}
+.lg-ru{font-family:'Racing Sans One',sans-serif;text-transform:uppercase;transform:skewX(-12deg);color:#ffe066;text-shadow:-6px 0 0 rgba(255,224,102,.35),-12px 0 0 rgba(255,224,102,.15)}
+.lg-hs{font-family:Bangers,sans-serif;letter-spacing:.06em;font-size:1.08em;background:linear-gradient(180deg,#fffbe0,#ffd23f 30%,#ff7a00 60%,#d7141a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 2px 0 #1a0a05) drop-shadow(0 0 14px rgba(255,110,0,.85))}
+.lg-di{font-family:'Rubik Glitch',sans-serif;text-transform:uppercase;color:#eef;text-shadow:2px 0 #ff2d6f,-2px 0 #2de2ff}
+.lg-vs{font-family:Michroma,sans-serif;text-transform:uppercase;letter-spacing:.18em;font-size:.8em;color:#fff;text-shadow:0 0 12px #8a7dff,0 0 28px #3b2f99}
+.lg-so{font-family:'Black Ops One',sans-serif;text-transform:uppercase;letter-spacing:.04em;background:linear-gradient(180deg,#ffffff,#b8c2cf 50%,#4b5563);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(229,56,59,.35))}
+.lg-ax{font-family:Syncopate,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.22em;font-size:.8em;color:#d8f6ff;text-shadow:0 0 12px rgba(80,220,255,.7)}
+.lg-ma{font-family:'New Rocker',serif;color:#d2b6ff;text-shadow:0 0 12px rgba(150,100,255,.6)}
+.lg-go{font-family:'Pirata One',serif;background:linear-gradient(180deg,#ffe9a8,#f7be38 50%,#6b4c0e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 12px rgba(199,125,255,.75))}
+.lg-fu{font-family:Bungee,sans-serif;text-transform:uppercase;transform:skewX(-14deg);color:#ffd60a;text-shadow:2px 2px 0 #000,-8px 0 0 rgba(255,214,10,.4),-16px 0 0 rgba(255,214,10,.18),0 0 14px rgba(255,214,10,.6)}
+.fx-speed{background:linear-gradient(90deg,transparent,rgba(255,214,10,.95),transparent);animation:tele .6s ease-out forwards}
+.lg-sn{font-family:'Saira Stencil One',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#f5f5f5;text-shadow:2px 2px 0 #c1121f,4px 4px 0 #000,0 0 12px rgba(193,18,31,.5)}
+.fx-shield{border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px #c1121f,0 0 18px rgba(193,18,31,.7);animation:fxsil .8s ease-out forwards}
+.lg-sw{font-family:'Zen Dots',sans-serif;text-transform:uppercase;letter-spacing:.06em;background:linear-gradient(180deg,#fff6d6,#ffc94a 50%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #14183a) drop-shadow(0 0 12px rgba(255,201,74,.65))}
+.lg-cf{font-family:Cinzel,serif;font-weight:900;text-transform:uppercase;letter-spacing:.08em;background:linear-gradient(180deg,#fffdf4,#f1dfa8 45%,#c9a227);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #1b3a8c) drop-shadow(0 0 12px rgba(64,224,255,.55))}
+.lg-sp{font-family:'Marcellus SC',serif;letter-spacing:.06em;background:linear-gradient(180deg,#ffffff,#c9ced6 50%,#6b717c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #b8860b) drop-shadow(0 0 10px rgba(64,224,255,.45))}
+.lg-qs{font-family:Audiowide,sans-serif;letter-spacing:.04em;background:linear-gradient(180deg,#ffffff 0%,#f2f2f6 45%,#ff3b4a 55%,#b0101e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #111) drop-shadow(0 0 10px rgba(120,170,255,.7))}
+.fx-quant{border-radius:50%;border:2px solid #bfe0ff;box-shadow:0 0 14px #7fb4ff,inset 0 0 10px #ff4a5a;animation:fxq .8s ease-out forwards}
+.fx-quant::before,.fx-quant::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #ff5a6a;transform:rotate(60deg) scaleY(.35)}
+.fx-quant::after{border-color:#bfe0ff;transform:rotate(-60deg) scaleY(.35)}
+@keyframes fxq{from{transform:scale(.3) rotate(0);opacity:1}to{transform:scale(1.6) rotate(120deg);opacity:0}}
+.lg-iq{font-family:'Marcellus SC',serif;letter-spacing:.08em;background:linear-gradient(180deg,#ffffff,#dff4ff 40%,#7cc8ff 75%,#2f7fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #0b2a4a) drop-shadow(0 0 10px rgba(140,210,255,.8))}
+.fx-ice{clip-path:polygon(50% 0,58% 38%,100% 30%,64% 52%,88% 100%,50% 66%,12% 100%,36% 52%,0 30%,42% 38%);background:radial-gradient(circle,#fff,#bfe6ff 40%,rgba(80,170,255,.2) 75%);animation:fxsil .8s ease-out forwards}
+.fx-frost{border-radius:14px;background:linear-gradient(180deg,rgba(220,245,255,.55),rgba(120,190,255,.15));box-shadow:inset 0 0 24px #dff4ff;animation:fxsil 1s ease-out forwards}
+.loc .tag.ice{background:#bfe6ff;color:#0b2a4a}
+.lg-fd{font-family:'Great Vibes',cursive;font-size:1.25em;text-transform:none;background:linear-gradient(180deg,#fff6c8,#f5c84a 40%,#e45bd0 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a0f45) drop-shadow(0 0 12px rgba(255,110,230,.6))}
+.zoomb{margin:8px auto 0;display:block;background:none;border:1px solid var(--line);color:var(--txt,#eee);border-radius:999px;padding:8px 14px;font:600 13px Manrope;min-height:40px}
+.zv{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column}
+.zv[hidden]{display:none!important}
+.zv-s{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom pan-x pan-y;-webkit-overflow-scrolling:touch}
+.zv-s img{max-width:100%;max-height:100%;object-fit:contain;display:block;transition:opacity .25s}
+.zv-s.big img{max-width:none;max-height:none;width:200%}
+.zv-b{display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#000,#0008)}
+.zv-b h3{flex:1;margin:0;font-size:26px;line-height:1.1;min-width:0}
+.zv-b button{background:#111;border:1px solid #333;color:#eee;border-radius:999px;min-height:40px;padding:0 14px;font:600 13px Manrope}
+.zv .x{top:calc(10px + env(safe-area-inset-top));background:#000a;color:#fff}
+@media(prefers-reduced-motion:reduce){.zv-s img{transition:none}}
+.lg-ze{font-family:'Rubik Mono One',sans-serif;text-transform:uppercase;background:linear-gradient(180deg,#fff3b0,#f7be38 45%,#8a5a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #2a1450) drop-shadow(0 0 14px rgba(255,40,40,.55))}
+.lg-fr,.lg-fc{font-family:Creepster,cursive;letter-spacing:.04em;color:#ff5a5a;text-shadow:0 0 10px rgba(200,0,0,.6)}
+.lg-fc{text-shadow:0 0 16px rgba(255,0,0,.9),0 0 30px rgba(120,0,0,.8)}
+.splash .st.logo{font-size:30px}
+.mainbox b.logo{font-size:22px}
+header.top{position:relative}
+nav.tabs{display:flex;align-items:center}nav.tabs .wrap{flex:1;min-width:0;margin:0}
+.ecb{flex:none;display:inline-flex;align-items:center;gap:6px;background:#0d0c14;border:1px solid var(--gold);border-radius:99px;padding:6px 12px;min-height:36px;margin-right:12px;cursor:pointer;color:var(--ink)}
+.ecb b{font:800 16px Oxanium;color:var(--gold)}.ecb .ecs{width:14px;height:14px}
+.ecb-top{position:absolute;top:14px;right:14px;margin:0;z-index:3}
+.ecb-static{margin-left:auto;cursor:default}
+.ecb.bump{animation:bump .6s ease-out}
+@keyframes bump{30%{transform:scale(1.18);box-shadow:0 0 18px rgba(247,190,56,.8)}}
+@media(prefers-reduced-motion:reduce){.ecb.bump{animation:none}}
+/* ---------- animations ---------- */
+.fx{position:fixed;z-index:17;pointer-events:none}
+.fx-hit{border-radius:8px;animation:fxhit .5s ease-out forwards;background:radial-gradient(circle,rgba(255,80,80,.7),transparent 70%)}
+@keyframes fxhit{from{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(1.4)}}
+.fx-heal i,.fx-legend i{position:absolute;width:8px;height:8px;background:#7dffb5;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:rise2 .9s ease-out forwards}
+.fx-heal i:nth-child(1){left:20%;bottom:10%}.fx-heal i:nth-child(2){left:55%;bottom:0;animation-delay:.1s}.fx-heal i:nth-child(3){left:75%;bottom:20%;animation-delay:.2s}.fx-heal i:nth-child(4){left:40%;bottom:30%;animation-delay:.05s}
+@keyframes rise2{from{opacity:0;transform:translateY(0) scale(.5)}30%{opacity:1}to{opacity:0;transform:translateY(-46px) scale(1.2)}}
+.fx-sun{border-radius:50%;background:radial-gradient(circle,rgba(255,200,60,.85),rgba(255,120,0,.3) 45%,transparent 70%);animation:fxsun .8s ease-out forwards}
+@keyframes fxsun{from{opacity:0;transform:scale(.4)}40%{opacity:1}to{opacity:0;transform:scale(1.8)}}
+.fx-bolt svg{position:absolute;left:20%;top:-60%;width:60%;height:160%;fill:#e9d8ff;filter:drop-shadow(0 0 8px #a974ff) drop-shadow(0 0 18px #7b3cff);animation:bolt .55s steps(1) forwards}
+.fx-bolt{background:radial-gradient(circle,rgba(169,116,255,.6),transparent 70%);animation:fxhit .6s ease-out forwards}
+@keyframes bolt{0%{opacity:1}20%{opacity:.2}35%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.fx-fire::after{content:"";position:absolute;inset:-30%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 15%,rgba(255,170,0,.85) 22%,transparent 32% 48%,rgba(255,60,0,.8) 56%,transparent 66% 82%,rgba(255,220,80,.85) 90%,transparent);-webkit-mask:radial-gradient(circle,transparent 38%,#000 42%,#000 58%,transparent 62%);mask:radial-gradient(circle,transparent 38%,#000 42%,#000 58%,transparent 62%);animation:fwhirl .8s ease-out forwards}
+@keyframes fwhirl{from{transform:rotate(0) scale(.6);opacity:1}to{transform:rotate(300deg) scale(1.15);opacity:0}}
+.fx-fire{border-radius:40% 40% 10% 10%;background:radial-gradient(ellipse at 50% 90%,#fff3b0,#ff9f1c 35%,#e63946 60%,transparent 75%);animation:fire .8s ease-out forwards;mix-blend-mode:screen}
+@keyframes fire{from{opacity:0;transform:scaleY(.3) translateY(30%)}30%{opacity:1}to{opacity:0;transform:scaleY(1.5) translateY(-25%)}}
+.fx-slash i{position:absolute;top:10%;width:4px;height:80%;background:#ff4d4d;box-shadow:0 0 10px #ff0000;transform:rotate(25deg) scaleY(0);transform-origin:top;animation:slash .5s ease-out forwards}
+.fx-slash i:nth-child(1){left:25%}.fx-slash i:nth-child(2){left:48%;animation-delay:.06s}.fx-slash i:nth-child(3){left:71%;animation-delay:.12s}
+@keyframes slash{50%{transform:rotate(25deg) scaleY(1);opacity:1}to{transform:rotate(25deg) scaleY(1);opacity:0}}
+.fx-grav{border-radius:50%;border:3px solid #ff4d9d;box-shadow:0 0 16px #ff4d9d;animation:grav .8s ease-in forwards}
+@keyframes grav{from{transform:scale(2.2);opacity:0}50%{opacity:1}to{transform:scale(.2);opacity:0}}
+.fx-tele{background:linear-gradient(90deg,transparent,rgba(255,90,95,.9),transparent);animation:tele .8s ease-out forwards}
+@keyframes tele{from{transform:scaleX(.1) scaleY(3);opacity:1}to{transform:scaleX(1.6) scaleY(1);opacity:0}}
+.fx-void{border-radius:14px;background:radial-gradient(circle,#000 30%,rgba(60,40,140,.6) 55%,transparent 72%);animation:void 1s ease-in-out forwards}
+@keyframes void{from{transform:scale(1.4);opacity:0}45%{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(.1)}}
+.fx-silence{border-radius:14px;border:2px solid rgba(255,255,255,.6);animation:fxsil 1s ease-out forwards}
+@keyframes fxsil{from{transform:scale(.6);opacity:1}to{transform:scale(1.15);opacity:0}}
+.fx-seal svg{width:100%;height:100%;fill:none;stroke:#d9a6ff;stroke-width:3;filter:drop-shadow(0 0 6px #b14dff) drop-shadow(0 0 2px #f7be38);animation:seal 1.1s ease-out forwards}
+@keyframes seal{from{transform:rotate(-90deg) scale(.4);opacity:0}40%{opacity:1}to{transform:rotate(30deg) scale(1);opacity:0}}
+.fx-wave{border-radius:50%;border:3px solid #d58cff;box-shadow:0 0 20px #a65cff;animation:wave .9s ease-out forwards}
+@keyframes wave{from{transform:scale(.3);opacity:1}to{transform:scale(3.4);opacity:0}}
+.fx-crush b{position:absolute;inset:0;display:grid;place-items:center;font:800 40px Oxanium;color:#e5383b;text-shadow:0 0 12px #000;animation:crush .6s ease-in forwards}
+@keyframes crush{from{transform:translateY(-60px) scale(1.6);opacity:0}60%{transform:none;opacity:1}to{opacity:0}}
+.fx-drain{border-radius:50%;background:radial-gradient(circle,rgba(80,220,255,.8),transparent 65%);animation:drain .7s ease-in forwards}
+@keyframes drain{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.2) translateY(-30px)}}
+.fx-fly .card{pointer-events:none;height:100%}
+.loc.just{animation:locflip .8s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes locflip{from{transform:perspective(500px) rotateY(90deg);filter:brightness(2.5)}to{transform:none;filter:none}}
+.loc.lw{animation:lwin .6s ease-out forwards}.loc.ll{opacity:.45;transition:opacity .4s}
+@keyframes lwin{50%{transform:scale(1.12)}to{box-shadow:0 0 0 2px #f7be38,0 0 24px rgba(247,190,56,.8)}}
+.loc.lw{box-shadow:0 0 0 2px #f7be38,0 0 24px rgba(247,190,56,.8)}
+.star-rain{position:absolute;top:-20px;width:12px;height:12px;background:#f7be38;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:fall 2s linear forwards;pointer-events:none}
+@keyframes fall{to{top:105%;rotate:360deg;opacity:.2}}
+.fx-legend{border-radius:14px;box-shadow:0 0 60px 20px rgba(247,190,56,.8);animation:legend 1.4s ease-out forwards}
+.fx-legend i{background:#f7be38;width:14px;height:14px}.fx-legend i:nth-child(1){left:10%;bottom:20%}.fx-legend i:nth-child(2){right:10%;bottom:40%;animation-delay:.15s}
+@keyframes legend{from{transform:scale(.8);opacity:1}to{transform:scale(1.5);opacity:0}}
+.fx-flash{z-index:30;background:radial-gradient(circle at 50% 45%,rgba(255,230,150,.75),transparent 60%);animation:flash .7s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.fx-epic{border-radius:14px;box-shadow:0 0 40px 10px rgba(255,77,141,.7);animation:legend 1s ease-out forwards}
+header.top{isolation:isolate}
+header.top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 75% 15%,#fff,transparent),radial-gradient(1px 1px at 88% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 40%,#ffe9a8,transparent),radial-gradient(1px 1px at 20% 45%,#fff,transparent),radial-gradient(1px 1px at 65% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 92% 30%,#ffe9a8,transparent);animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+.fan .card{animation:breath 4.5s ease-in-out infinite}.fan .card:nth-child(2){animation-delay:-1.5s}.fan .card:nth-child(3){animation-delay:-3s}
+@keyframes breath{50%{translate:0 -7px}}
+@media(prefers-reduced-motion:reduce){.fx,.star-rain{display:none}.loc.just,.loc.lw,header.top::before,.fan .card{animation:none}}
+.card.myst{display:grid;place-items:center;border:3px dashed #3a3a46;background:radial-gradient(60% 50% at 50% 40%,#1c1c26,#07070a);cursor:pointer;box-shadow:none}
+.card.myst span{font:800 28px Oxanium;color:#4a4a58;letter-spacing:.1em}
+.disc{margin:0 0 6px;color:var(--gold);font:700 15px Oxanium}
+.roster button[disabled]{color:#555;cursor:default}
+.pack{position:relative;animation:bob 3s ease-in-out infinite}
+.pack .pk-piece{display:block}.pack .pk-top{position:absolute;inset:0;clip-path:inset(0 0 84% 0)}.pack .pk-bot{clip-path:inset(16% 0 0 0)}
+.pack .pk-shine{position:absolute;inset:2%;border-radius:12px;overflow:hidden;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%);background-size:250% 100%;animation:shine 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
+@keyframes shine{0%,40%{background-position:160% 0}100%{background-position:-60% 0}}
+.pack.shake{animation:shk .5s linear}
+@keyframes shk{10%,50%,90%{transform:translateX(-6px) rotate(-3deg)}30%,70%{transform:translateX(6px) rotate(3deg)}100%{transform:scale(1.06)}}
+.pack.torn{animation:none}.pack.torn .pk-top{animation:tear .6s cubic-bezier(.3,.6,.4,1) forwards}.pack.torn .pk-bot{animation:packout .6s .25s ease-in forwards}
+.pack.torn .pk-shine{display:none}
+.pack.torn+.pk-hint{opacity:0;transition:opacity .2s}
+@keyframes tear{to{transform:translate(-30px,-160px) rotate(-28deg);opacity:0}}
+@keyframes packout{to{transform:translateY(40px) scale(.9);opacity:0}}
+.pk-rays{position:fixed;left:50%;top:45%;width:1000px;height:1000px;margin:-500px 0 0 -500px;pointer-events:none;opacity:0;border-radius:50%;background:repeating-conic-gradient(rgba(247,190,56,.28) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 12%,transparent 62%);mask:radial-gradient(circle,#000 12%,transparent 62%)}
+.pk-rays.on{animation:rays2 1.6s ease-out forwards}.pk-rays.fade{opacity:0!important;transition:opacity .6s}
+@keyframes rays2{from{opacity:0;transform:rotate(0) scale(.4)}25%{opacity:1}to{opacity:.55;transform:rotate(35deg) scale(1)}}
+.fc{animation:none!important}
+.fc.r-r:not(.on) .cardback{box-shadow:0 0 14px rgba(46,196,182,.55)}
+.fc.r-e:not(.on) .cardback{box-shadow:0 0 18px rgba(255,77,141,.6)}
+.fc.r-l:not(.on) .cardback{box-shadow:0 0 26px rgba(247,190,56,.85);animation:hint 1.2s ease-in-out infinite}
+@keyframes hint{50%{box-shadow:0 0 40px rgba(247,190,56,1)}}
+@media(prefers-reduced-motion:reduce){.pack,.pack .pk-shine,.fc.r-l:not(.on) .cardback{animation:none}.pk-rays{display:none}}
+.btn.gift{background:linear-gradient(135deg,#ffe08a,#f7be38 50%,#ff9f1c);box-shadow:0 0 18px rgba(247,190,56,.6);animation:hint 1.4s ease-in-out infinite}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 16px 40px;border-top:1px solid var(--line)}
+@media(max-width:640px){.sheet{grid-template-columns:1fr;padding:18px}.sheet>.card{max-width:240px;margin:0 auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card .nm span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <button class="ecb ecb-top" data-ecb aria-label="Tes Éclats, ouvrir la collection"><span class="ecs" aria-hidden="true"></span><b>0</b></button>
+  <img src="logo.png" alt="Genesis Tales">
+  <p class="tag">Le codex du Genesis Verse : héros, Éveillés, héritiers divins et menaces cosmiques.</p>
+  <div class="fan" id="fan" aria-hidden="true"></div>
+  <div class="homemain" id="homemain" hidden></div>
+  <button class="btn" data-duel>Jouer un duel</button>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" data-v="personnages" aria-selected="true">Personnages</button>
+  <button role="tab" data-v="histoire" aria-selected="false">Histoire</button>
+  <button role="tab" data-v="factions" aria-selected="false">Factions</button>
+  <button role="tab" data-v="lieux" aria-selected="false">Lieux</button>
+  <button role="tab" data-v="jeu" aria-selected="false">Le jeu</button>
+  <button role="tab" data-v="collection" aria-selected="false">Collection</button>
+</div><button class="ecb" data-ecb aria-label="Tes Éclats, ouvrir la collection"><span class="ecs" aria-hidden="true"></span><b>0</b></button></nav>
+
+<main>
+<section class="view band" id="v-personnages"><div class="wrap">
+  <h2>Set 1 · La Chute</h2>
+  <p class="disc" id="disc"></p>
+  <p class="lead">31 cartes, plus les cartes exclusives du mode Histoire. La couleur indique l’équipe, l’étiquette sous le nom indique l’origine. Touche une carte pour ouvrir sa fiche.</p>
+  <div class="tools" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="view band" id="v-histoire" hidden><div class="wrap">
+  <h2>Mode Histoire</h2>
+  <p class="lead">Le Genesis Verse raconté par le Narrateur. Un arc = plusieurs chapitres, un par héros, faits d’épisodes à jouer, puis un événement final qui les réunit.</p>
+  <div id="arcs"></div>
+</div></section>
+<section class="view band" id="v-factions" hidden><div class="wrap">
+  <h2>Factions</h2>
+  <p class="lead">La faction, c’est l’équipe. Un même perso peut être Héraut, Cosmique ou Éveillé et appartenir à n’importe quelle faction.</p>
+  <div class="cols" id="factions"></div>
+</div></section>
+
+<section class="view band" id="v-lieux" hidden><div class="wrap">
+  <h2>Lieux</h2>
+  <p class="lead">Les territoires du Genesis Verse. En partie, chaque lieu aura son propre effet.</p>
+  <div class="cols" id="lieux"></div>
+</div></section>
+
+<section class="view band" id="v-collection" hidden><div class="wrap">
+  <h2>Ma collection</h2>
+  <p class="lead">Tes cartes, tes Éclats et tes boosters. Ta progression est sauvegardée sur cet appareil.</p>
+  <div id="col-body"></div>
+</div></section>
+<section class="view band" id="v-jeu" hidden><div class="wrap">
+  <h2>Le jeu de cartes</h2>
+  <p class="lead">Des parties courtes et nerveuses : chaque joueur pose ses cartes en secret, puis on les révèle.</p>
+  <button class="btn" data-duel>Lancer un duel contre l’ordinateur</button> <button class="btn ghost" data-replay>Revoir le tutoriel</button>
+  <div class="rules">
+    <div class="rule"><div class="n">3</div><h3>Lieux à conquérir</h3><p>Chaque partie se joue sur 3 lieux tirés au hasard. Gagne 2 lieux sur 3 pour remporter la partie.</p></div>
+    <div class="rule"><div class="n">6</div><h3>Tours</h3><p>Une partie dure 6 tours. Au tour 1 tu as 1 énergie, au tour 2 tu en as 2, et ainsi de suite.</p></div>
+    <div class="rule"><div class="n">12</div><h3>Cartes par deck</h3><p>Tu construis ton deck de 12 cartes avec les persos de ta collection.</p></div>
+    <div class="rule"><div class="n">4</div><h3>Cartes par lieu</h3><p>Chaque camp peut poser jusqu'à 4 cartes par lieu. Le plus puissant sur place le contrôle.</p></div>
+  </div>
+  <div class="cols">
+    <div class="panel"><div class="tint" style="--c:var(--gold)"></div><h3>Révélation</h3><p>L'effet se déclenche une fois, quand la carte est révélée.</p></div>
+    <div class="panel"><div class="tint" style="--c:var(--gold)"></div><h3>Permanent</h3><p>L'effet reste actif tant que la carte est en jeu.</p></div>
+    <div class="panel"><div class="tint" style="--c:var(--gold)"></div><h3>Mobile</h3><p>La carte peut changer de lieu après avoir été posée.</p></div>
+    <div class="panel"><div class="tint" style="--c:var(--gold)"></div><h3>Faction et origine</h3><p>La faction (Paladins, Mystics, Menaces) est l’équipe. L’origine (Héraut, Éveillé, Cosmique, Élarien…) sert aux combos entre cartes.</p></div>
+  </div>
+  <p class="soon" style="margin-top:20px"><b>Prochaine version :</b> la construction de deck, puis les boosters et la collection.</p>
+</div></section>
+</main>
+
+<footer>Genesis Tales · version 0.9 · visuels provisoires · stats des cartes à équilibrer</footer>
+
+<div id="duel" hidden>
+  <div class="dtop"><button class="x2" id="d-close" aria-label="Quitter le duel">×</button><b class="ox" id="d-turn">Duel</b><span class="en">Énergie <b id="d-en">0</b><span id="d-emax"></span></span><button class="btn" id="d-end">Fin du tour</button></div>
+  <div id="duel-pick" class="pickwrap"><h2>Choisis ton camp</h2><p class="lead">Ton deck contient les cartes de ta faction, complétées au hasard jusqu’à 12. L’ordinateur prend un autre camp.</p></div>
+  <div id="duel-game" hidden>
+    <p class="msg" id="d-msg" aria-live="polite"></p>
+    <div class="board" id="d-board"></div>
+    <div id="guide" hidden><span class="navslot"></span><p></p><button class="gskip" id="g-skip">Quitter le guide</button></div>
+    <div class="hand" id="d-hand"></div>
+  </div>
+  <div id="duel-end" hidden></div>
+  <div id="splash" class="splash" hidden><div class="sc"></div><b class="st ox"></b><p class="se"></p><div class="sn" hidden><span class="navslot"></span><p></p></div></div>
+</div>
+<div id="pack" hidden><div class="pk-top"><button class="x2" id="pk-x" aria-label="Fermer">×</button><b class="ox">Booster</b><span class="ecb ecb-static" data-ecb><span class="ecs" aria-hidden="true"></span><b>0</b></span></div>
+  <div id="pk-guide" hidden><span class="navslot"></span><p></p></div>
+  <div id="pk-stage"></div><div id="pk-foot"></div></div>
+<div id="story" hidden><div class="st-img" id="st-img"></div><div class="st-body"><div class="st-top"><span class="navslot"></span><b class="ox" id="st-title"></b><span class="cn" id="st-n"></span></div><div id="st-text"></div><div class="row"><button class="btn ghost" id="st-skip">Passer</button><button class="btn" id="st-next">Suivant</button></div></div></div>
+<div id="narr" hidden><span class="navslot"></span><div><b class="ox">Le Narrateur</b><p></p></div></div>
+<div id="coach" hidden><div class="spot"></div><div class="cbox"><div class="chead"><span class="navslot"></span><b class="ox">Le Narrateur</b><span class="cn"></span><button class="cx" aria-label="Fermer le tutoriel">×</button></div><p class="ct"></p><div class="row"><button class="btn ghost cskip">Passer</button><button class="btn cnext">Suivant</button></div></div></div>
+<div class="zv" id="zv" hidden role="dialog" aria-modal="true" aria-label="Illustration en grand"><button class="x" id="zvx" aria-label="Fermer">×</button><div class="zv-s" id="zvs"><img id="zvi" alt=""></div><div class="zv-b"><h3 id="zvn"></h3><button id="zvz">Zoom ×2</button></div></div>
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" id="sheet"></div></div>
+
+<script>
+{
+const F={paladins:{n:'Paladins',c:'#3d8bff',d:'L\u2019équipe de héros menée par Mighty Prime. Après un drame, ses membres tentent de se reformer autour de Lady Victory.'},
+mystics:{n:'Mystics',c:'#e5383b',d:'L’équipe fondée par Merlin pour protéger les Éveillés et empêcher la Seconde Moisson. Base : la Forteresse du Haut-Voile.'},
+menaces:{n:'Menaces',c:'#aeb8c6',d:'L’Axiome contrôle les parahumains avec un mandat international, et les Faucheurs se nourrissent de la magie des Éveillés.'}};
+const R={c:['Commune','var(--r-c)'],r:['Rare','var(--r-r)'],e:['Épique','var(--r-e)'],l:['Légendaire','var(--r-l)']};
+// glyph: star bolt sword wind ring wave claw eye crown sun shield heart seal grav
+const C=[
+{id:'mighty-prime',img:1,og:'Élarien',n:'Mighty Prime',w:'Chef des Paladins',f:'paladins',r:'l',k:6,p:8,g:'crown',a:['Permanent','Tes autres Paladins sur ce lieu gagnent +2 puissance.'],o:'Venu d\u2019Elarion, présenté comme le dernier survivant de son monde. Chef des Paladins et père de Mary Warren.',pw:'Force, vol, résistance extrême, canalisation d\u2019énergie solaire et commandement d\u2019équipe.',t:'Son passé à Elarion et la façon dont il a fondé les Paladins.'},
+{id:'lady-victory',img:1,og:'Élarienne',n:'Lady Victory',w:'Mary Warren',f:'paladins',r:'l',k:4,p:5,g:'sun',a:['Permanent','+3 puissance si c’est ta carte la plus puissante sur ce lieu.'],o:'Fille de Grace Moore et de Mighty Prime. Héritage hybride humain et élarien.',pw:'Force surhumaine, vol, résistance extrême, réflexes accrus et énergie solaire héritée de son père.',t:'Son premier combat aux côtés des Paladins.'},
+{id:'lady-gravity',img:1,og:'Science',n:'Lady Gravity',w:'Laura',f:'paladins',r:'e',k:3,p:3,g:'grav',a:['Révélation','Déplace la carte adverse la plus puissante de ce lieu vers un autre lieu.'],o:'Survivante de l’Incident Zéro, provoqué par un générateur gravitationnel de l’Axiome.',pw:'Manipulation de la gravité. Champs localisés, inversions et micro-singularités à valider.',t:'Son nom de famille, sa profession et sa présence lors de l’incident.'},
+{id:'thunder-lord',img:1,og:'Héraut',n:'Thunder Lord',w:'Gabriel Garnier',f:'paladins',r:'l',k:6,p:9,g:'bolt',a:['Révélation','−1 puissance à chaque carte adverse sur ce lieu.'],o:'Fils de Sonia Garnier et d’un Olympien. Héraut de Zeus, rang Souverain, béni à 16 ans.',pw:'Orage et foudre violette d’Essence divine, vol, tempêtes. Kaïren axé sur la vitesse et les jambes.',t:'Ses souvenirs effacés par le Grand Voile et l\u2019arc de l\u2019Usurpateur.'},
+{id:'solar-storm',img:1,og:'Cosmique',n:'Solar Storm',w:'Ana Vidal',f:'paladins',r:'e',k:5,p:5,g:'star',a:['Permanent','Absorption : gagne +1 puissance chaque fois qu’une autre carte est jouée sur son lieu, dans un camp ou dans l’autre.'],o:'Astrophysicienne argentine fusionnée avec un fragment d’Essence Solaire Primaire.',pw:'Vol, lumière, plasma, tempêtes solaires, rayonnement vital. Forme Nova à définir.',t:'L’origine de la relique et son premier usage.'},
+{id:'firewall',img:1,og:'Technologie',n:'Firewall',w:'Elijah Cross',f:'paladins',r:'r',k:2,p:2,g:'shield',a:['Permanent','Tes cartes sur ce lieu ne peuvent pas perdre de puissance.'],o:'Stratège défensif humain, 33 ans, équipé de l’Omnikey.',pw:'Outil nanomorphique en Neurium : armes, boucliers, drones, plateformes. Modes Terrain et Bastion.',t:'La création de l’Omnikey.'},
+{id:'hope-giver',img:1,og:'Science',n:'Hope Giver',w:'Dr Elara Voss',f:'paladins',r:'r',k:2,p:1,g:'heart',a:['Révélation','+2 puissance à une autre de tes cartes sur ce lieu.'],o:'Scientifique d’Orion Therapeutics, transformée par l’accident du projet REBIRTH.',pw:'Régénération cellulaire, transfert guérisseur, onde vitale. Surcharge au prix d’un épuisement.',t:'Son lien avec Lady Victory dans la nouvelle continuité.'},
+{id:'fulgur',img:1,og:'À définir',n:'Fulgur',w:'Identité à écrire',f:'paladins',r:'r',k:2,p:2,g:'bolt',a:['Mobile','Peut changer de lieu à chaque tour. Relais : quand il arrive sur un lieu, +1 puissance à tes autres cartes de ce lieu.'],o:'Speedster reconnaissable à sa traînée jaune. Identité civile, lieu de vie et origine de sa vitesse à définir.',pw:'Vitesse extrême. Il relie plusieurs fronts et achemine informations et renforts au milieu d’une crise.',t:'Son identité, l’origine de sa vitesse et son premier exploit dans la chronologie actuelle.'},
+{id:'star-sentinel',img:1,og:'Science',n:'Star Sentinel',w:'Arthur Leroy',f:'paladins',r:'e',k:3,p:4,g:'shield',a:['Révélation','Sauvetage : tes autres cartes sur ce lieu récupèrent toute la puissance qu’elles ont perdue.'],o:'Ancien soldat qui a sauvé toute son unité lors d’une embuscade. Devenu super-soldat du Projet Avalon de l’ARCHE grâce à un sérum tiré de l’ADN stabilisé de Mighty Prime. Oncle du futur Dash.',pw:'Capacités physiques de super-soldat, entraînement militaire, intervention sous le feu et sauvetage. Armure et armes Sentinel.',t:'Ce qu’Arthur fait de son passé de super-soldat depuis que l’Axiome a remplacé l’ARCHE.'},
+{id:'starwarden',img:1,og:'Cosmique',n:'Starwarden',w:'Porteur d’un Astrel',f:'paladins',r:'e',k:5,p:5,g:'star',a:['Révélation','Projection stellaire : +1 puissance à toutes tes autres cartes, sur tous les lieux.'],o:'Humain lié à un Astrel, fragment vivant d’une étoile disparue, après la mort de son ancien porteur. Son parcours croise les Sentinelles Astrales.',pw:'Vol et survie dans l’espace, absorption et projection d’énergie stellaire, armure générée par l’Astrel, manipulation gravitationnelle et navigation sur les routes astrales.',t:'Son nom civil et les circonstances exactes de son choix par l’Astrel.'},
+{id:'crownforge',img:1,og:'Solvarien',n:'Crownforge',w:'Dernier prince de Solvar',f:'paladins',r:'e',k:4,p:4,g:'crown',a:['Permanent','Héritage de Solvar : tes autres cartes d’origine Science ou Technologie gagnent +1 puissance, sur tous les lieux.'],o:'Dernier prince de Solvar, planète détruite par l’Ordre du Néant de Zentor. Exilé sur Terre, il reconstruit son héritage comme ingénieur, avec Solvar Technologies et les archives de sa civilisation.',pw:'Ingénierie de pointe, archives extraterrestres et armure technologique Régalia.',t:'Les systèmes de l’armure Régalia et les facultés propres à son espèce.'},
+{id:'silver-sphynx',img:1,og:'Néferien',n:'Silver Sphynx',w:'Naël Setari',f:'paladins',r:'e',k:4,p:3,g:'eye',a:['Révélation','Cœur du Sphinx : +2 puissance pour chaque carte adverse sur ce lieu.'],o:'Second héritier du royaume caché de Néferis, protégé par le Voile du Sphinx. Il devient son gardien en recevant le Cœur du Sphinx.',pw:'Pouvoirs du lion sacré transmis par le Cœur du Sphinx, canalisés et amplifiés par une armure royale argent, noir et or.',t:'Le jour où il reçoit le Cœur du Sphinx et sa relation avec le premier héritier.'},
+{id:'seraphin',img:1,og:'Éveillé',n:'Seraphin',w:'Ethan Carver',f:'mystics',r:'l',k:5,p:6,g:'sword',a:['Révélation','Ancrage : téléporte une de tes cartes sur ce lieu. Elle gagne +2 puissance.'],o:'Éveillé de Cornouailles, porteur d’Excalibur à 17 ans. Premier Mystic et chef de terrain.',pw:'Ancrage (téléportation, environ 1 km). Excalibur : armure mystique et armes d’énergie rouge.',t:'Le coût de l’Ancrage et le transport d’autres personnes.'},
+{id:'merlin',og:'Magie',n:'Merlin',w:'Fondateur des Mystics',f:'mystics',r:'l',k:3,p:1,g:'eye',a:['Permanent','Tes autres cartes Mystics gagnent +1 puissance.'],o:'Survivant de Camelot. Il a créé le Grand Voile après la Première Moisson, au prix de ses pouvoirs.',pw:'Savoir historique et arcanique, enseignement. Ses anciens pouvoirs ont disparu.',t:'Son passé commun avec Caelan Arveth.'},
+{id:'anomalia',img:1,og:'Primordiale',n:'Anomalia',w:'Identité à écrire',f:'mystics',r:'e',k:6,p:8,g:'ring',a:['Révélation','Dominion : la puissance d’une carte adverse sur ce lieu tombe à 1.'],o:'Porteuse directe de la Radiance Primordiale.',pw:'Dominion sur la matière et l’énergie physiques. État Supra-Radiant à définir.',t:'Son identité civile et l’origine de son lien avec la Radiance.'},
+{id:'chimere',og:'Éveillée',n:'Chimère',w:'Identité à écrire',f:'mystics',r:'r',k:4,p:5,g:'claw',a:['Révélation','Sens prédateurs : +3 puissance si l’adversaire a un Faucheur en jeu.'],o:'Vit en permanence sous l’apparence d’une créature émeraude. Génie scientifique.',pw:'Force, résistance, griffes et crocs, sens prédateurs, régénération, instinct magique.',t:'L’événement à l’origine de sa transformation.'},
+{id:'brisa',og:'Éveillée',n:'Brisa',w:'Éveillée de Cali',f:'mystics',r:'c',k:2,p:2,g:'wind',a:['Mobile','Peut changer de lieu une fois.'],o:'Éveillée colombienne recrutée par les Mystics.',pw:'Aérokinésie : vol, rafales, lames d’air, vortex, différences de pression.',t:'Sa rencontre avec Merlin.'},
+{id:'rush',og:'Éveillé',n:'Rush',w:'Naël Benali',f:'mystics',r:'c',k:1,p:2,g:'bolt',a:['Mobile','Peut changer de lieu à chaque tour.'],o:'Éveillé de Casablanca, petit frère de cœur d’Ethan.',pw:'Accélérations par impulsions très courtes, acrobaties, intervention rapide.',t:'Sa capture et ses conséquences sur l’équipe.'},
+{id:'hot-shot',img:1,og:'Éveillée',n:'Hot Shot',w:'Identité à écrire',f:'mystics',r:'e',k:4,p:4,g:'flame',a:['Révélation','Frappe embrasée : −2 puissance à la carte adverse la plus puissante sur ce lieu, et +2 pour elle.'],o:'Éveillée membre des Mystics, tête brûlée du groupe et meilleure amie d\u2019Ethan.',pw:'Maîtrise du feu au corps à corps : elle enveloppe son corps de flammes pour décupler sa force et frappe avec des coups embrasés. Un style brut, frontal et offensif.',t:'Son identité civile et les circonstances de son Éveil.'},
+{id:'dissonance',og:'Éveillée',n:'Dissonance',w:'Astrid Nyström',f:'mystics',r:'r',k:3,p:3,g:'wave',a:['Révélation','Zone de silence : annule les effets Permanent adverses sur ce lieu.'],o:'Éveillée de Göteborg, calme, introvertie et hypersensible.',pw:'Son et vibrations : ondes de choc, écholocalisation, zones de silence, brouillage.',t:'Les techniques qu’elle maîtrise à sa première apparition.'},
+{id:'voidstar',og:'Éveillée',n:'Voidstar',w:'Evelyn Carver',f:'mystics',r:'e',k:4,p:4,g:'grav',a:['Révélation','Singularité : −2 puissance à toutes les autres cartes sur ce lieu, des deux camps.'],o:'Sœur jumelle d’Ethan. Classe Alpha, agente du Conseil des Éveillés.',pw:'Création et contrôle de singularités gravitationnelles.',t:'Les circonstances de son propre Éveil.'},
+{id:'quantum-shift',img:1,og:'Science',n:'Quantum Shift',w:'Dr Naomi Carter',f:'paladins',r:'e',k:3,p:2,g:'ring',a:['Révélation','Changement d’échelle : si l’adversaire a plus de cartes que toi ici, elle devient géante : +4 puissance.'],o:'Physicienne d’Atlanta, 32 ans, chercheuse à l’Aegis Quantum Division. Une expérience de condensateur quantique impliquant l’Ætherion a bouleversé son rapport à la taille et à la densité. Classification Sigma-Δ. Recrutée par Firewall.',pw:'Modification d’échelle et de densité : elle rétrécit, grandit ou se densifie à volonté. Formation de physicienne et expérience de laboratoire.',t:'Le mécanisme exact de son pouvoir, sa durée et ses effets sur les objets extérieurs.'},
+{id:'ice-queen',img:1,og:'Éveillée',n:'Ice Queen',w:'Identité à écrire',f:'mystics',r:'e',k:4,p:3,g:'star',a:['Révélation','Hiver éternel : gèle ce lieu pour l’adversaire. À partir du tour suivant, il ne peut plus y jouer de cartes.'],o:'Éveillée protégée par les Mystics. Son identité civile et les circonstances de son Éveil restent à écrire.',pw:'Contrôle absolu du froid : elle fait naître la glace, les cristaux et les tempêtes de neige, et peut figer un champ de bataille entier.',t:'Son identité, son Éveil et sa place parmi les Mystics.'},
+{id:'fairy-dust',img:1,og:'Poussière Primordiale',n:'Fairy Dust',w:'Gardienne du Royaume Sylvestre',f:'mystics',r:'l',k:5,p:5,g:'star',a:['Révélation','Altération du réel : échange la puissance de la carte adverse la plus forte ici avec celle de ta carte la plus faible ici.'],o:'Fée primordiale, incarnation de la Poussière Primordiale née avec le multivers. Née d’une tempête de poussière lumineuse dans une forêt ancienne, elle garde le Royaume Sylvestre et l’équilibre magique de la Terre.',pw:'Poussière créatrice : transforme la matière, la magie et la nature, altère la réalité. Créatrice du Voile d’Identité qui protège les identités civiles des héros, à la demande de l’ARCHE. Limite : la poussière disponible sur place, et le risque de se dissoudre si elle va trop loin.',t:'Son lien avec la Radiance Primordiale et le statut de Paragon.'},
+{id:'zentor',img:1,og:'Ætherion',n:'Zentor',w:'Maître de l’Ordre du Néant',f:'menaces',r:'l',k:6,p:7,g:'crown',a:['Révélation','Siphon des mondes : vole 1 puissance à chaque carte adverse, sur tous les lieux.'],o:'Ætherion survivant qui dirige l’Ordre du Néant depuis Vhar’Kaon. Sa conquête a déjà coûté son monde à Crownforge. Il convoite le Cœur Originel pour siphonner l’énergie des mondes.',pw:'Physique colossal, technologies cosmiques, commandement de troupes et la hache géante Oblivion, capable d’ouvrir des failles dimensionnelles.',t:'Les effets exacts d’Oblivion et ses premiers pas vers la Terre.'},
+{id:'sovereign',unl:'a1c2',og:'Élarien',n:'Sovereign',w:'Mighty Prime après la chute',f:'menaces',r:'l',k:6,p:10,g:'S',a:['Révélation','La chasse : −2 puissance à chaque Paladin adverse, sur tous les lieux.'],o:'Ancien chef des Paladins venu d’Elarion. Il a trahi les héros et commande les chasseurs de l’Axiome.',pw:'Force, vol, résistance extrême, énergie solaire, commandement des unités de chasse.',t:'Ses motifs et la version connue du public.'},
+{id:'axiom',og:'Magie',n:'Axiom',w:'Caelan Arveth',f:'menaces',r:'l',k:5,p:5,g:'seal',a:['Révélation','Absorption : vole 1 puissance à chaque carte adverse sur ce lieu.'],o:'Arcanokinète, ancien proche de Merlin emprisonné derrière le Grand Voile. Distinct de l’organisation.',pw:'Perception, absorption et condensation de magie brute. Peut mettre des Éveillés en surcharge.',t:'Sa rupture avec Merlin et son retour.'},
+{id:'malach',og:'Magie',n:'Malach',w:'Adversaire des Carver',f:'menaces',r:'e',k:3,p:2,g:'eye',a:['Révélation','La Greffe : copie l’effet de la dernière carte jouée par l’adversaire.'],o:'Piste : frère de Caelan, obsédé par la famille Carver, lié à la capture de Rush.',pw:'La Greffe, une faculté de copie aux limites encore ouvertes.',t:'Son motif et sa place auprès de Caelan.'},
+{id:'grim-omen',img:1,og:'Magie',n:'Grim Omen',w:'Maître des Sceaux',f:'menaces',r:'r',k:4,p:5,g:'seal',a:['Révélation','Sceau : plus aucune carte ne peut être jouée sur ce lieu.'],o:'Humain sans pouvoir inné qui a enfermé cinq spécialistes en lui pour garder leur savoir.',pw:'Création et combinaison de Sceaux appris. Masque fissuré, armure noire et or.',t:'Son but dans la continuité actuelle.'},
+{id:'faucheur-rodeur',og:'Faucheur',n:'Faucheur Rôdeur',w:'Classe I',f:'menaces',r:'c',k:1,p:1,g:'claw',a:['Révélation','Se nourrit : −1 puissance à une carte adverse sur ce lieu, et +1 pour lui.'],o:'Race malveillante qui consomme l’énergie magique vitale des Éveillés.',pw:'Chaque Faucheur possède son propre pouvoir. Classe I, la plus faible.',t:'Des Faucheurs nommés pour les prochaines extensions.'},
+{id:'faucheur-calamite',og:'Faucheur',n:'Faucheur Calamité',w:'Classe V',f:'menaces',r:'e',k:5,p:6,g:'claw',a:['Révélation','Moisson : −3 puissance à la carte adverse la plus puissante sur ce lieu.'],o:'Le plus haut rang des Faucheurs avant leur Roi, qui est hors classement.',pw:'Classe V, la plus dangereuse. Pouvoir propre à définir.',t:'Le nom et le pouvoir de ce Faucheur.'},
+{id:'lady-victory-heritiere',x:1,img:1,im:'lady-victory',vn:'L’Héritière',og:'Élarienne',n:'Lady Victory',w:'Mary Warren · L’Héritière',f:'paladins',r:'l',k:5,p:5,g:'sun',a:['Révélation','+2 puissance à tes autres Paladins ici. +4 pour elle si Sovereign est en jeu.'],o:'Après la Chute et la chasse de l’Axiome, Mary prend la tête des nouveaux Paladins.',pw:'Force, vol, résistance extrême et énergie solaire, désormais au service de toute une équipe.',t:'Carte exclusive : récompense de l’arc 1 « L’Héritière » du mode Histoire.'}];
+const L=[
+{id:'lyssar',n:'Lyssar',d:'Ville française fictive du Sud-Est, mégapole du littoral méditerranéen. Ville de Thunder Lord.',e:'Les cartes qui coûtent 2 ou moins gagnent +1 puissance ici.',c:'#3d8bff'},
+{id:'haut-voile',n:'Forteresse du Haut-Voile',d:'Refuge montagnard des Mystics, avec une fissure du Grand Voile dans ses profondeurs.',e:'Tes cartes Mystics gagnent +2 puissance ici.',c:'#e5383b'},
+{id:'camelot',n:'Camelot',d:'Royaume ancien d’Excalibur, détruit lors de la Première Moisson.',e:'Les Faucheurs gagnent +2 puissance ici.',c:'#c79a3a'},
+{id:'neferis',n:'Néferis',d:'Royaume égyptien caché par le Voile du Sphinx, protégé par Silver Sphynx.',e:'Les cartes adverses jouées ici restent cachées jusqu’à la fin de la partie.',c:'#e0b04a'},
+{id:'olympe',n:'Olympe',d:'Domaine des dieux grecs, source de la bénédiction de Zeus.',e:'La carte la plus puissante ici gagne +3 puissance.',c:'#9fd0ff'},
+{id:'abysses',n:'Les Abysses',d:'Territoire associé à Lilith et à la corruption.',e:'À la fin de chaque tour, chaque carte ici perd 1 puissance.',c:'#8e1b2a'},
+{id:'arche',n:'Île-base de l’ARCHE',d:'Ancienne base navale mobile, capable de naviguer et de plonger. Reprise par l’Axiome ?',e:'Après le tour 4, l’île plonge : plus aucune carte ne peut y être jouée.',c:'#aeb8c6'}];
+const G={
+S:'<text y="14" text-anchor="middle" font-size="44" font-weight="800" font-family="Oxanium,sans-serif">S</text>',
+flame:'<path d="M0 26C-15 26-21 12-14 0-10-8-3-10-4-22 5-15 7-6 5 1 9-1 11-5 11-10 20 1 19 26 0 26Z"/>',
+star:'<path d="M0-26C2-6 6-2 26 0 6 2 2 6 0 26-2 6-6 2-26 0-6-2-2-6 0-26Z"/>',
+sun:'<circle r="11"/><g stroke-width="4" stroke="currentColor"><path d="M0-17v-9M0 17v9M-17 0h-9M17 0h9M12-12l6-6M-12 12l-6 6M12 12l6 6M-12-12l-6-6"/></g>',
+bolt:'<path d="M6-26-14 4H0L-6 26 14-6H0Z"/>',
+sword:'<path d="M-3-28h6v34h-6zM-14 6h28v5h-28zM-3 11h6v12h-6z"/>',
+wind:'<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M-22-10h26a7 7 0 1 0-7-7M-24 2h34a8 8 0 1 1-8 8M-18 14h14"/></g>',
+ring:'<g fill="none" stroke="currentColor" stroke-width="4"><circle r="20"/><circle r="9"/></g><circle r="3"/>',
+grav:'<g fill="none" stroke="currentColor" stroke-width="3.5"><ellipse rx="24" ry="9"/><ellipse rx="24" ry="9" transform="rotate(60)"/><ellipse rx="24" ry="9" transform="rotate(-60)"/></g><circle r="5"/>',
+wave:'<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M-8-14a18 18 0 0 1 0 28M2-22a28 28 0 0 1 0 44M-18-6a8 8 0 0 1 0 12"/></g>',
+claw:'<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M-16-22-6 22M-2-24 6 22M12-22 18 18"/></g>',
+eye:'<path d="M-26 0Q0-24 26 0Q0 24-26 0Z" fill="none" stroke="currentColor" stroke-width="4"/><circle r="7"/>',
+crown:'<path d="M-24 14-24-14-12 0 0-20 12 0 24-14 24 14Z"/>',
+shield:'<path d="M0-26 22-18V0C22 14 10 22 0 26-10 22-22 14-22 0V-18Z"/>',
+heart:'<path d="M0 22-20 2C-30-8-20-26-6-18L0-12 6-18C20-26 30-8 20 2Z"/>',
+seal:'<g fill="none" stroke="currentColor" stroke-width="3.5"><circle r="22"/><path d="M0-22 19 11H-19Z"/><path d="M0 22-19-11H19Z"/></g>'};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const art=(c,i)=>{const fc=F[c.f].c,u='a'+i+Math.random().toString(36).slice(2,6);return `<svg class="art" viewBox="0 0 250 350" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fc}" stop-opacity=".55"/><stop offset=".75" stop-color="#050507"/></linearGradient><radialGradient id="${u}h" cx=".5" cy=".38" r=".5"><stop offset="0" stop-color="${fc}" stop-opacity=".9"/><stop offset="1" stop-color="${fc}" stop-opacity="0"/></radialGradient></defs><rect width="250" height="350" fill="#050507"/><rect width="250" height="350" fill="url(#${u}b)"/><circle cx="125" cy="130" r="120" fill="url(#${u}h)"/><path d="M125 22C128 98 140 108 216 112 140 116 128 126 125 202 122 126 110 116 34 112 110 108 122 98 125 22Z" fill="#fff" opacity=".07"/><g fill="#0a0a0e" stroke="${fc}" stroke-opacity=".8" stroke-width="2"><path d="M30 350C34 270 70 236 125 232 180 236 216 270 220 350Z"/><ellipse cx="125" cy="168" rx="38" ry="46"/></g><g transform="translate(125 252) scale(.85)" fill="${fc}" color="${fc}">${G[c.g]}</g></svg>`};
+const DK='gt_disc',DEF_KNOWN=['lady-victory','thunder-lord','anomalia','firewall','hope-giver','fulgur'];let DISC=new Set(DEF_KNOWN);try{const o=JSON.parse(localStorage.getItem(DK));if(o)o.forEach(x=>DISC.add(x))}catch(e){}
+const campDone=id=>{try{return(JSON.parse(localStorage.getItem('gt_camp'))||{done:[]}).done.includes(id)}catch(e){return false}};
+let CREATOR=false;try{CREATOR=localStorage.getItem('gt_creator')==='1'}catch(e){}
+const known=c=>CREATOR||DISC.has(c.id)||(window.GTC&&GTC.owns&&GTC.owns(c.id));
+const avail=c=>!c.hold&&(CREATOR||!c.unl||campDone(c.unl)||DISC.has(c.id));
+const live=()=>C.filter(c=>!c.hold);
+const discover=id=>{const c=C.find(x=>x.id===id);if(!c||c.hold||DISC.has(id))return;DISC.add(id);try{localStorage.setItem(DK,JSON.stringify([...DISC]))}catch(e){}if(typeof draw==='function'){draw();drawFac()}};
+const MYST=`<div class="card myst" aria-label="Carte inconnue"><span>???</span></div>`;
+const MK='gt_mast';let MS={xp:{},main:null,st:{}};try{const o=JSON.parse(localStorage.getItem(MK));if(o)MS=Object.assign(MS,o)}catch(e){}
+const msave=()=>{try{localStorage.setItem(MK,JSON.stringify(MS))}catch(e){}};
+const MLV=[0,50,150,300,500];
+const MRW=['','Cadre argent','Cadre or et révélation spectaculaire','Cadre holographique et réplique exclusive du Narrateur','Édition Étoilée (illustration alternative) et titre'];
+const TITLE={'Quantum Shift':'Au-delà de toute échelle','Ice Queen':'Reine de l’Hiver éternel','Fairy Dust':'Poussière des origines','Lady Victory':'Héritière du Soleil','Mighty Prime':'Dernier fils d’Elarion','Lady Gravity':'Maîtresse de la Pesanteur','Thunder Lord':'Fureur de l’Olympe','Solar Storm':'Cœur de Nova','Firewall':'Bastion vivant','Hope Giver':'Souffle de Vie','Seraphin':'Porteur d’Excalibur','Merlin':'Gardien du Voile','Anomalia':'Éclat Primordial','Chimère':'Bête d’Émeraude','Brisa':'Vent de Cali','Rush':'Éclair de Casablanca','Hot Shot':'Brasier vivant','Dissonance':'Voix du Silence','Voidstar':'Cœur de Singularité','Sovereign':'Le Père déchu','Axiom':'Dévoreur de Magie','Malach':'Le Greffeur','Grim Omen':'Maître des Sceaux','Faucheur Rôdeur':'Ombre affamée','Faucheur Calamité':'Présage de la Moisson','Fulgur':'La Traînée Jaune','Star Sentinel':'Le Bouclier d’Avalon','Starwarden':'Porteur de l’Astrel','Crownforge':'Dernier Prince de Solvar','Silver Sphynx':'Gardien de Néferis','Zentor':'Je suis la galaxie'};
+const DEFIS=[{k:'w',n:3,t:'Gagne 3 duels avec ce perso en jeu',xp:60,ec:30},{k:'l',n:5,t:'Remporte 5 lieux avec ce perso',xp:60,ec:30}];
+const isChar=n=>C.some(c=>c.n===n);
+const mlv=n=>{const x=MS.xp[n]||0;let l=1;for(let i=1;i<MLV.length;i++)if(x>=MLV[i])l=i+1;return l};
+const gain=(n,v)=>{const b=mlv(n);MS.xp[n]=(MS.xp[n]||0)+v;return mlv(n)>b?mlv(n):0};
+const award=(cards,res,out)=>{const by={};
+  for(const k of cards){const n=k.c.n;if(!isChar(n))continue;const o=by[n]||(by[n]={xp:0,locs:0});o.xp+=10;if(res[k.loc]>0){o.xp+=5;o.locs++}}
+  const lines=[],defis=[];let ec=0;
+  for(const[n,o]of Object.entries(by)){if(out>0)o.xp+=10;const isM=MS.main===n;if(isM)o.xp=Math.round(o.xp*1.25);let up=gain(n,o.xp);const st=MS.st[n]||(MS.st[n]={w:0,l:0,got:[]});if(out>0)st.w++;st.l+=o.locs;
+    for(const d of DEFIS){if(!st.got.includes(d.k)&&st[d.k]>=d.n){st.got.push(d.k);up=gain(n,d.xp)||up;ec+=d.ec;defis.push({n,t:d.t,xp:d.xp,ec:d.ec})}}
+    lines.push({n,xp:o.xp,up,main:isM})}
+  if(ec&&window.GTC)GTC.addEc(ec);msave();draw();drawFan();window.GTC&&GTC.render&&GTC.render();return{lines,defis}};
+const mcls=c=>{const l=isChar(c.n)?mlv(c.n):1;return l>1?' m'+l:''};
+const LG={'Lady Victory':'lv','Mighty Prime':'mp','Thunder Lord':'tl','Lady Gravity':'lg','Solar Storm':'ss','Firewall':'fw','Hope Giver':'hg','Seraphin':'se','Merlin':'me','Anomalia':'an','Chimère':'ch','Brisa':'br','Rush':'ru','Hot Shot':'hs','Dissonance':'di','Voidstar':'vs','Sovereign':'so','Axiom':'ax','Malach':'ma','Grim Omen':'go','Faucheur Rôdeur':'fr','Faucheur Calamité':'fc','Fulgur':'fu','Star Sentinel':'sn','Starwarden':'sw','Crownforge':'cf','Silver Sphynx':'sp','Zentor':'ze','Fairy Dust':'fd','Ice Queen':'iq','Quantum Shift':'qs'};
+const lgc=c=>LG[c.n]?'logo lg-'+LG[c.n]:'';
+const BACK=`<div class="cardback"><svg class="cb-orn" viewBox="0 0 250 350" aria-hidden="true"><rect x="10" y="10" width="230" height="330" rx="12" fill="none" stroke="#f7be38" stroke-opacity=".55" stroke-width="1.5"/><rect x="18" y="18" width="214" height="314" rx="8" fill="none" stroke="#f7be38" stroke-opacity=".25"/><circle cx="125" cy="150" r="80" fill="#f7be38" opacity=".1"/><path d="M125 70C128 132 136 140 200 145 136 150 128 158 125 220 122 158 114 150 50 145 114 140 122 132 125 70Z" fill="#f7be38"/><path d="M125 28 129 36 125 44 121 36Z" fill="#f7be38" opacity=".7"/></svg><img src="logo.png" alt="Genesis Tales"></div>`;
+const backFor=c=>BACK.replace('alt="Genesis Tales"></div>',`alt="Genesis Tales"><div class="cb-id"><span class="cb-k">${c.k}</span><b>${esc(c.n)}</b><span class="cb-p">${c.p}</span></div></div>`);
+const card=(c,i,tab=true)=>`<button class="card${mcls(c)}" style="--rar:${R[c.r][1]}" data-id="${c.id}" ${tab?'':'tabindex="-1"'} aria-label="${esc(c.n)}, ${esc(F[c.f].n)}, ${R[c.r][0]}">${c.img?`<img class="art" src="img/${c.im||c.id}.jpg?v=16" alt="" loading="lazy">`:art(c,i)}<span class="cost">${c.k}</span><span class="pow">${c.p}</span><span class="nm"><b>${esc(c.n)}</b><span>${esc(c.vn||c.og)}</span></span></button>`;
+const $=s=>document.querySelector(s);
+// éventail
+const mainCard=()=>MS.main?C.find(c=>c.n===MS.main&&!c.x&&!c.hold):null;
+const drawFan=()=>{const rot=[-14,0,14],dx=[-52,0,52],m=mainCard();let ids=['thunder-lord','lady-victory','anomalia'];
+  if(m){ids=ids.filter(i=>i!==m.id);ids=[ids[0],m.id,ids[1]]}
+  $('#fan').innerHTML=ids.map((id,j)=>{const c=C.find(x=>x.id===id);return card(c,'f'+j,false).replace(/class="card([^"]*)"/,(_,x)=>`class="card${x}${m&&j===1?' fanmain':''}" style="--rar:${R[c.r][1]};transform:translateX(calc(-50% + ${dx[j]}%)) rotate(${rot[j]}deg);z-index:${j===1?2:1}"`)}).join('');
+  const b=$('#homemain');if(b){if(m){const l=mlv(m.n);b.innerHTML=`<small>Ton main</small><b class="${lgc(m)}">${esc(m.n)}</b><small>Maîtrise ${l} / 5${l>=5&&TITLE[m.n]?' · '+esc(TITLE[m.n]):''}</small>`;b.hidden=false}else b.hidden=true}};
+drawFan();
+{let taps=0,tt=0;const lg=document.querySelector('header.top img');const tog=()=>{CREATOR=!CREATOR;try{localStorage.setItem('gt_creator',CREATOR?'1':'0')}catch(e){}draw();drawFac();window.GTC&&GTC.render&&GTC.render();window.GTN&&GTN.say(CREATOR?'Mode créateur activé : toutes les cartes sont visibles.':'Mode créateur désactivé : retour à la découverte normale.',3200)};
+  lg&&lg.addEventListener('click',()=>{const n=Date.now();taps=n-tt<1500?taps+1:1;tt=n;if(taps>=5){taps=0;tog()}});
+  if(location.hash==='#createur'){if(!CREATOR)setTimeout(tog,800);history.replaceState(null,'',location.pathname+location.search)}}
+$('#fan').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)open(b.dataset.id)});
+// filtres
+let fil='all',q='';
+const chips=[['all','Toutes','var(--gold)'],...Object.entries(F).map(([k,v])=>[k,v.n,v.c])];
+$('#filters').innerHTML=chips.map(([k,n,c])=>`<button class="chip" data-f="${k}" aria-pressed="${k==='all'}"><i style="background:${c}"></i>${n}</button>`).join('')+'<input type="search" id="q" placeholder="Rechercher un perso ou un pouvoir" aria-label="Rechercher">';
+const list=()=>live().filter(c=>(fil==='all'||c.f===fil)&&(!q||known(c)&&(c.n+' '+c.w+' '+c.og+' '+c.pw+' '+c.a[1]).toLowerCase().includes(q)));
+const draw=()=>{const l=list();$('#grid').innerHTML=l.length?l.map((c,i)=>known(c)?card(c,i):MYST.replace('class="card myst"','class="card myst" data-myst="1"')).join(''):'<p class="empty">Aucun personnage ne correspond.</p>';const dc=document.getElementById('disc');if(dc){const L2=live();dc.textContent=L2.filter(known).length+' / '+L2.length+' cartes découvertes'}};
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;fil=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();draw()});
+$('#grid').addEventListener('click',e=>{if(e.target.closest('[data-myst]')){window.GTN&&GTN.say('Carte encore inconnue. Découvre-la dans le mode Histoire, en duel ou dans un booster.',3000);return}const b=e.target.closest('.card');if(b)open(b.dataset.id)});
+draw();
+// fiche
+let cur=null,last=null;
+const mastHtml=c=>{const n=c.n,l=mlv(n),x=MS.xp[n]||0,st=MS.st[n]||{w:0,l:0,got:[]},nx=l<5?MLV[l]:null,pv=MLV[l-1];
+  return`<h4>Maîtrise</h4><div class="mst"><div class="mst-h"><b>Niveau ${l} / 5</b>${l>=5?`<span class="ttl">${esc(TITLE[n]||'')}</span>`:''}</div><div class="bar"><i style="width:${nx?Math.round((x-pv)/(nx-pv)*100):100}%"></i></div><small>${x} XP${nx?` · niveau ${l+1} à ${nx} XP : ${MRW[l]}`:' · maîtrise complète'}</small>
+  <ul class="dfs">${DEFIS.map(d=>{const ok=st.got.includes(d.k),v=Math.min(st[d.k]||0,d.n);return`<li class="${ok?'ok':''}"><span>${d.t}</span><b>${ok?'Fait':v+'/'+d.n}</b></li>`}).join('')}</ul>
+  <button class="btn ghost" id="mainb">${MS.main===n?'★ C’est ton main':'Choisir comme main'}</button><p class="mnote">Ton main gagne 25 % d’XP en plus, a sa réplique du Narrateur, sa mission du jour, et commence dans ta main dans le mode Histoire. La maîtrise ne change jamais la puissance en duel.</p></div>`};
+const open=id=>{const c=C.find(x=>x.id===id);if(!c)return;if(!cur)last=document.activeElement;cur=id;const f=F[c.f];
+$('#sheet').innerHTML=`<button class="x" id="x" aria-label="Fermer">×</button><div class="flipw"><div class="flipc" role="button" tabindex="0" aria-label="Retourner la carte"><div class="fin"><div class="ff">${card(c,'s',false)}</div><div class="fb">${BACK}</div></div></div><p class="fliph">Touche la carte pour la retourner</p>${c.img?'<button class="zoomb" id="zoomb">⤢ Voir l’illustration en grand</button>':''}</div><div><h3 id="sh-t"><span class="${lgc(c)}">${esc(c.n)}</span></h3><p class="who">${esc(c.w)}</p>${c.x?'<p class="excl">Carte exclusive du mode Histoire</p>':''}<div class="pills"><span class="pill" style="border-color:${f.c};color:${f.c}">${f.n}</span><span class="pill">Origine : ${esc(c.og)}</span><span class="pill" style="border-color:${R[c.r][1]};color:${R[c.r][1]}">${R[c.r][0]}</span><span class="pill">Coût ${c.k} · Puissance ${c.p}</span></div><div class="ability"><b>${c.a[0]} :</b> ${esc(c.a[1])}</div><h4>Origine</h4><p>${esc(c.o)}</p><h4>Pouvoirs</h4><p>${esc(c.pw)}</p>${mastHtml(c)}<p class="todo">À écrire : ${esc(c.t)}</p><div class="navb"><button id="pv">← Précédent</button><button id="nx">Suivant →</button></div></div>`;
+$('#ov').hidden=false;document.body.style.overflow='hidden';$('#x').focus()};
+const FULL=['hope-giver','quantum-shift','ice-queen','hot-shot','firewall','mighty-prime','lady-victory','lady-gravity','thunder-lord','solar-storm','fulgur','star-sentinel','starwarden','crownforge','silver-sphynx','seraphin','anomalia','zentor','grim-omen','fairy-dust'];
+const zv=$('#zv'),zvs=$('#zvs'),zvi=$('#zvi');
+const zoomOpen=c=>{const id=c.im||c.id;zvi.src=FULL.includes(id)?'img/full/'+id+'.jpg?v=1':'img/'+id+'.jpg?v=16';zvi.alt='Illustration de '+c.n;$('#zvn').innerHTML=`<span class="${lgc(c)}">${esc(c.n)}</span>`;zvs.classList.remove('big');$('#zvz').textContent='Zoom ×2';zv.hidden=false;$('#zvx').focus()};
+const zoomClose=()=>{zv.hidden=true;const b=$('#zoomb');b&&b.focus()};
+zv.addEventListener('click',e=>{if(e.target.id==='zvx'){zoomClose();return}if(e.target.id==='zvz'){const on=zvs.classList.toggle('big');e.target.textContent=on?'Taille écran':'Zoom ×2';if(on){zvs.scrollLeft=(zvs.scrollWidth-zvs.clientWidth)/2}return}if(e.target===zvs&&!zvs.classList.contains('big'))zoomClose()});
+document.addEventListener('keydown',e=>{if(!zv.hidden&&e.key==='Escape'){e.stopImmediatePropagation();zoomClose()}},true);
+const close=()=>{$('#ov').hidden=true;document.body.style.overflow=$('#duel').hidden?'':'hidden';cur=null;last&&last.focus&&last.focus()};
+const step=d=>{const l=(list().length?list():C).filter(known),i=l.findIndex(x=>x.id===cur);open(l[(i+d+l.length)%l.length].id)};
+$('#ov').addEventListener('keydown',e=>{const f=e.target.closest&&e.target.closest('.flipc');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flipAnim(f.querySelector('.fin'),()=>f.classList.toggle('on'))}});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='zoomb'&&cur){zoomOpen(C.find(x=>x.id===cur));return}if(e.target.id==='mainb'&&cur){const c=C.find(x=>x.id===cur);MS.main=MS.main===c.n?null:c.n;msave();drawFan();window.GTC&&GTC.render&&GTC.render();open(cur);return}const fc=e.target.closest('.flipc');if(fc){flipAnim(fc.querySelector('.fin'),()=>fc.classList.toggle('on'));return}if(e.target.id==='ov'||e.target.id==='x')close();else if(e.target.id==='pv')step(-1);else if(e.target.id==='nx')step(1)});
+document.addEventListener('keydown',e=>{if(!cur)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+// factions
+const drawFac=()=>{$('#factions').innerHTML=Object.entries(F).map(([k,v])=>`<div class="panel"><div class="tint" style="--c:${v.c}"></div><h3 style="color:${v.c}">${v.n}</h3><p>${v.d}</p><div class="roster">${live().filter(c=>c.f===k&&!c.x).map(c=>known(c)?`<button data-id="${c.id}">${esc(c.n)}</button>`:'<button disabled>???</button>').join('')}</div></div>`).join('')};drawFac();
+$('#factions').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)});
+// lieux
+const locArt=(c,i)=>`<svg viewBox="0 0 76 76" aria-hidden="true"><rect width="76" height="76" fill="#050507"/><circle cx="38" cy="30" r="30" fill="${c}" opacity=".35"/><path d="M0 76 0 ${50-i%3*4} ${14+i*3} ${40-i%2*8} ${30} ${52} ${46-i} ${30+i%3*5} ${62} ${48} 76 ${38+i%2*6} 76 76Z" fill="#0d0d12" stroke="${c}" stroke-width="1.5"/></svg>`;
+$('#lieux').innerHTML=L.map((l,i)=>`<div class="panel locp" style="--lc:${l.c}"><img class="locimg" src="img/loc/${l.id}.svg?v=1" alt="Illustration : ${esc(l.n)}" loading="lazy"><div class="locx"><h3>${esc(l.n)}</h3><p>${esc(l.d)}</p><div class="eff"><b>Effet en jeu :</b> ${esc(l.e)}</div></div></div>`).join('');
+// onglets
+const show=v=>{if(!['personnages','histoire','factions','lieux','jeu','collection'].includes(v))v='personnages';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));const n=document.querySelector('nav.tabs');if(scrollY>n.offsetTop)scrollTo(0,n.offsetTop)};
+document.querySelector('[role=tablist]').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;if(location.hash.slice(1)!==b.dataset.v)location.hash=b.dataset.v;else show(b.dataset.v)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+const flipAnim=(el,swap)=>{if(el.dataset.busy)return;const red=matchMedia('(prefers-reduced-motion: reduce)').matches;if(red||!el.animate){swap();return}
+  el.dataset.busy=1;const a=el.animate([{transform:'perspective(900px) rotateY(0deg) scale(1)'},{transform:'perspective(900px) rotateY(90deg) scale(1.04)',filter:'brightness(1.6)'}],{duration:190,easing:'cubic-bezier(.4,0,1,1)'});
+  a.onfinish=()=>{swap();const b=el.animate([{transform:'perspective(900px) rotateY(-90deg) scale(1.04)',filter:'brightness(1.6)'},{transform:'perspective(900px) rotateY(0deg) scale(1)',filter:'brightness(1)'}],{duration:260,easing:'cubic-bezier(0,0,.2,1)'});b.onfinish=()=>{delete el.dataset.busy}}};
+window.GT={C,F,R,art,esc,open,card,BACK,flipAnim,lgc,discover,known,avail,live,MYST,mainCard,M:{MS,mlv,award,TITLE,MRW,MLV,mcls,msave}};
+}
+</script>
+<script src="game.js?v=44"></script>
+<script src="collection.js?v=44"></script>
+<script src="campaign.js?v=44"></script>
+</body>
+</html>
