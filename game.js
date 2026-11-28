@@ -325,17 +325,20 @@ $('#d-end').addEventListener('click',endTurn);
 $('#splash').addEventListener('click',()=>skip&&skip());
 $('#duel').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.pick)start(t.dataset.pick);
+  if(t.id==='dp-edit'){closeDuelForDeck();return}
   if(t.id==='d-again'){$('#duel-end').hidden=true;$('#duel-pick').hidden=false;$('#duel-game').hidden=true;S=null;render()}
   if(t.id==='d-quit'||t.id==='d-close')closeDuel();
   if(t.id==='d-story'&&S){const c=S.cfg;closeDuel();S=null;c.onWin&&c.onWin()}
   if(t.id==='d-retry'&&S){const c=S.cfg;$('#duel-end').hidden=true;start(c.f||'paladins',false,c)}
   if(t.id==='d-col'){closeDuel();S=null;location.hash='collection'}
   if(t.id==='g-skip'&&S){S.tuto=false;mark('gt_tuto_duel');say('Très bien. Je te laisse jouer.',2200);render()}});
-const openDuel=()=>{document.querySelectorAll('.pk-c').forEach(e=>{if(window.GTC&&GTC.has()){const n=GTC.count(e.dataset.f);e.textContent=n+' carte'+(n>1?'s':'')+' de cette faction dans ta collection, deck complété avec tes autres cartes'}});$('#duel').hidden=false;document.body.style.overflow='hidden';if(!S&&!seen('gt_tuto_duel')){start('mystics',true);return}if(!S){$('#duel-pick').hidden=false;$('#duel-game').hidden=true;$('#duel-end').hidden=true}render()};
+const closeDuelForDeck=()=>{closeDuel();location.hash='collection';setTimeout(()=>window.GTC&&GTC.openDeck(),200)};
+const openDuel=()=>{const dn=window.GTC&&GTC.has()?GTC.dcount():0;const dl=$('#dp-deck');if(dl){dl.hidden=!(window.GTC&&GTC.has());dl.querySelector('span').textContent=dn>=12?'Tu joues avec ton deck de 12 cartes.':dn?'Ton deck : '+dn+' / 12 cartes. Les places vides sont complétées avec ta collection, en priorité dans le camp choisi.':'Tu n’as pas encore construit de deck : il est composé automatiquement à partir du camp choisi.'}
+  document.querySelectorAll('.pk-c').forEach(e=>{if(window.GTC&&GTC.has()){const n=GTC.count(e.dataset.f);e.textContent=dn>=12?'Ton deck complet · l’adversaire prend un autre camp':n+' carte'+(n>1?'s':'')+' de cette faction dans ta collection'}});$('#duel').hidden=false;document.body.style.overflow='hidden';if(!S&&!seen('gt_tuto_duel')){start('mystics',true);return}if(!S){$('#duel-pick').hidden=false;$('#duel-game').hidden=true;$('#duel-end').hidden=true}render()};
 const closeDuel=()=>{$('#duel').hidden=true;document.body.style.overflow='';if(S&&S.over)S=null};
 document.querySelectorAll('[data-duel]').forEach(b=>b.addEventListener('click',openDuel));
 window.GTD={campaign:cfg=>{$('#duel').hidden=false;document.body.style.overflow='hidden';start(cfg.f||'paladins',false,cfg)},byId,LOCS};
-$('#duel-pick').insertAdjacentHTML('beforeend','<div class="picks">'+Object.entries(F).map(([k,v])=>`<button class="pick" data-pick="${k}" style="--c:${v.c}"><b>${v.n}</b><span class="pk-c" data-f="${k}">${C.filter(c=>c.f===k).length} cartes de faction, complétées jusqu’à 12</span></button>`).join('')+'</div>');
+$('#duel-pick').insertAdjacentHTML('beforeend','<div class="dp-deck" id="dp-deck" hidden><span></span><button class="btn ghost" id="dp-edit">Modifier mon deck</button></div><div class="picks">'+Object.entries(F).map(([k,v])=>`<button class="pick" data-pick="${k}" style="--c:${v.c}"><b>${v.n}</b><span class="pk-c" data-f="${k}">${C.filter(c=>c.f===k).length} cartes de faction, complétées jusqu’à 12</span></button>`).join('')+'</div>');
 document.querySelectorAll('.navslot').forEach(e=>e.innerHTML=NAV);
 if(!seen('gt_intro'))setTimeout(()=>coach(INTRO).then(()=>mark('gt_intro')),600);
 document.querySelectorAll('[data-replay]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.removeItem('gt_tuto_duel')}catch(e){}coach(INTRO)}));
