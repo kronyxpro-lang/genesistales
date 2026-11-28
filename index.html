@@ -42,6 +42,8 @@ header.top img{width:min(420px,78vw);height:auto;display:block;margin:0 auto;mix
 .crb input{width:100%;box-sizing:border-box;font:16px Manrope;padding:12px;border-radius:10px;border:1px solid var(--line);background:#000;color:#fff}
 .crb .cre{color:#ff7a7a;min-height:1.2em;margin:8px 0}
 .crr{display:flex;gap:10px;justify-content:flex-end}.crr button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#1a1a22;color:#eee;font:600 14px Manrope}.crr .go{background:var(--gold);color:#111;border-color:var(--gold)}
+.mini.un{box-shadow:0 0 0 2px var(--fc),0 0 10px var(--fc)}
+.fx-union{border-radius:12px;border:2px solid #fff;box-shadow:0 0 18px #fff8,inset 0 0 14px #fff6;animation:fxsil .9s ease-out forwards}
 .homemain{display:flex;flex-direction:column;align-items:center;gap:0;margin:2px 0 10px}
 .homemain small{color:var(--mute);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .homemain b{font-size:28px;line-height:1.15}
@@ -540,6 +542,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 16px 40px
     <div class="rule"><div class="n">3</div><h3>Lieux à conquérir</h3><p>Chaque partie se joue sur 3 lieux tirés au hasard. Gagne 2 lieux sur 3 pour remporter la partie.</p></div>
     <div class="rule"><div class="n">6</div><h3>Tours</h3><p>Une partie dure 6 tours. Au tour 1 tu as 1 énergie, au tour 2 tu en as 2, et ainsi de suite.</p></div>
     <div class="rule"><div class="n">12</div><h3>Cartes par deck</h3><p>Tu construis ton deck de 12 cartes avec les persos de ta collection.</p></div>
+    <div class="rule"><div class="n">+1</div><h3>Union d’équipe</h3><p>Si tu as 3 cartes ou plus de la même faction sur un lieu, chacune gagne +1 puissance. Paladins, Mystics ou Menaces : joue en équipe.</p></div>
     <div class="rule"><div class="n">4</div><h3>Cartes par lieu</h3><p>Chaque camp peut poser jusqu'à 4 cartes par lieu. Le plus puissant sur place le contrôle.</p></div>
   </div>
   <div class="cols">
@@ -742,8 +745,8 @@ const flipAnim=(el,swap)=>{if(el.dataset.busy)return;const red=matchMedia('(pref
 window.GT={C,F,R,art,esc,open,card,BACK,flipAnim,lgc,discover,known,avail,live,MYST,mainCard,M:{MS,mlv,award,TITLE,MRW,MLV,mcls,msave}};
 }
 </script>
-<script src="game.js?v=44"></script>
-<script src="collection.js?v=44"></script>
-<script src="campaign.js?v=44"></script>
+<script src="game.js?v=45"></script>
+<script src="collection.js?v=45"></script>
+<script src="campaign.js?v=45"></script>
 </body>
 </html>

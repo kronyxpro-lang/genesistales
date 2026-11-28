@@ -127,7 +127,9 @@ const deckFor=(f,side)=>{const pool=C.filter(c=>GT.avail(c)&&!c.x),own=pool.filt
 const all=()=>[0,1].flatMap(s=>S.board[s].flat());
 const act=k=>k.rev&&!S.sil[k.side][k.loc];
 const L=l=>S.locs[l];
-const p1=k=>{let b=k.c.p+k.mod;const lc=L(k.loc);
+const union=(s,l,f)=>f&&S.board[s][l].filter(o=>o.rev&&o.c.f===f).length>=3;
+const UN={paladins:'Union des Paladins',mystics:'Cercle des Mystics',menaces:'Alliance des Menaces'};
+const p1=k=>{let b=k.c.p+k.mod;const lc=L(k.loc);if(k.rev&&union(k.side,k.loc,k.c.f))b+=1;
   for(const o of S.board[k.side].flat()){if(o===k||!act(o))continue;
     if(o.c.id==='merlin'&&k.c.f==='mystics')b+=1;
     if(o.c.id==='mighty-prime'&&o.loc===k.loc&&k.c.f==='paladins')b+=2;
@@ -183,7 +185,7 @@ const eff=(k,id)=>{const s=k.side,l=k.loc,en=S.board[1-s][l],me=S.board[s][l].fi
 // ---------- partie ----------
 const start=(f,tuto=false,cfg=null)=>{const fo=tuto||cfg?'menaces':shuffle(Object.keys(F).filter(x=>x!==f))[0];
   const fixed=(ids,side)=>ids.slice().reverse().map(id=>{let c=byId(id);if(cfg&&cfg.rules&&cfg.rules.envol&&side===0&&id==='lady-victory')c={...c,k:c.k-1};return inst(c,side)});
-  S={tuto,cfg,note:'',f:[f,fo],turn:0,energy:0,locs:(cfg?cfg.locs.map(id=>LOCS.find(x=>x.id===id)):tuto?['lyssar','haut-voile','olympe'].map(id=>LOCS.find(x=>x.id===id)):shuffle(LOCS.filter(x=>!x.camp)).slice(0,3)).map(d=>({d,rev:false,sealed:false})),
+  S={un:{},tuto,cfg,note:'',f:[f,fo],turn:0,energy:0,locs:(cfg?cfg.locs.map(id=>LOCS.find(x=>x.id===id)):tuto?['lyssar','haut-voile','olympe'].map(id=>LOCS.find(x=>x.id===id)):shuffle(LOCS.filter(x=>!x.camp)).slice(0,3)).map(d=>({d,rev:false,sealed:false})),
     board:[[[],[],[]],[[],[],[]]],hand:[[],[]],deck:cfg?[fixed(cfg.me,0),fixed(cfg.ai,1)]:tuto?[fixed(TP,0),fixed(TA,1)]:[window.GTC&&GTC.has()?shuffle(GTC.deck(f).map(c=>inst(c,0))):deckFor(f,0),deckFor(fo,1)],st:[],ai:[],sel:-1,msel:null,
     sil:[[0,0,0],[0,0,0]],last:[null,null],phase:'plan',msg:'',over:false};
   for(let i=0;i<3;i++)[0,1].forEach(draw);
@@ -235,7 +237,9 @@ const endTurn=async()=>{if(!S||S.phase!=='plan')return;S.phase='reveal';S.sel=-1
       const hid=s===1&&L(x.loc).d.id==='neferis';
       S.st=s?S.st:S.st.filter(y=>y!==x);
       await splash(k,hid,hid?'Une carte se cache dans le Voile du Sphinx.':(k.c.a[0]==='Révélation'?r:k.c.a[0]+' : '+k.c.a[1]),s);
-      S.msg=(s?'Adversaire : ':'')+(hid?'carte cachée à Néferis':m);render();if(!hid)await powerFX(k,S.fx);S.fx={};await sleep(380)}}
+      S.msg=(s?'Adversaire : ':'')+(hid?'carte cachée à Néferis':m);render();if(!hid)await powerFX(k,S.fx);S.fx={};
+      if(!hid&&union(s,x.loc,k.c.f)&&!S.un[s+k.c.f+x.loc]){S.un[s+k.c.f+x.loc]=1;S.msg=UN[k.c.f]+(s?' (adversaire)':'')+' à '+L(x.loc).d.n+' : +1 à chaque carte '+F[k.c.f].n+' du lieu';render();if(!RM)S.board[s][x.loc].filter(o=>o.c.f===k.c.f).forEach(o=>spawn('fx-union',miniR(o.u),'',900));if(!s&&!GTN.seen('gt_union')){GTN.mark('gt_union');say('Union ! 3 cartes de la même faction sur un lieu gagnent +1 chacune. Joue en équipe.',4200)}await sleep(500)}
+      await sleep(380)}}
   S.st=[];S.ai=[];
   if(S.cfg&&S.cfg.rules&&S.cfg.rules.twist&&S.turn===4)await twist();
   S.locs.forEach((lc,l)=>{if(lc.rev&&(lc.d.id==='abysses'||lc.d.id==='ruines'))all().filter(k=>k.loc===l).forEach(k=>add(k,-1))});
@@ -284,7 +288,7 @@ const mini=(k,cls='')=>{const hidden=k.side===1&&L(k.loc>=0?k.loc:0).d.id==='nef
   if(hidden)return`<span class="mini back" title="Carte cachée">?</span>`;
   const p=k.rev?pow(k):k.c.p,d=k.rev?p-k.c.p:0;
   const fx=S.fx&&S.fx[k.u];
-  return`<button class="mini ${cls}${k.side===0?GT.M.mcls(k.c):''}${k.fresh?' new':''}${fx?' hit':''}" data-u="${k.u}" style="--fc:${F[k.c.f].c}" aria-label="${esc(k.c.n)}, puissance ${p}">${k.c.img?`<img src="img/${k.c.im||k.c.id}.jpg?v=16" alt="">`:art(k.c,'m'+k.u)}<span class="mp${d>0?' up':d<0?' down':''}">${p}</span>${fx?`<span class="fl ${fx>0?'pos':'neg'}">${fx>0?'+':''}${fx}</span>`:''}</button>`};
+  return`<button class="mini ${cls}${k.rev&&k.loc>=0&&union(k.side,k.loc,k.c.f)?' un':''}${k.side===0?GT.M.mcls(k.c):''}${k.fresh?' new':''}${fx?' hit':''}" data-u="${k.u}" style="--fc:${F[k.c.f].c}" aria-label="${esc(k.c.n)}, puissance ${p}">${k.c.img?`<img src="img/${k.c.im||k.c.id}.jpg?v=16" alt="">`:art(k.c,'m'+k.u)}<span class="mp${d>0?' up':d<0?' down':''}">${p}</span>${fx?`<span class="fl ${fx>0?'pos':'neg'}">${fx>0?'+':''}${fx}</span>`:''}</button>`};
 const render=()=>{$('#d-end').hidden=!S||S.over;$('#d-en').parentNode.hidden=!S;if(!S){$('#d-turn').textContent='Duel';return}
   $('#d-turn').textContent='Tour '+S.turn+'/6';
   $('#d-en').textContent=left();$('#d-emax').textContent='/'+S.energy;
