@@ -36,7 +36,7 @@ const grant=id=>{if(!P){pend(0,id);return false}P.own[id]=(P.own[id]||0)+1;save(
 const reward=(out,tuto,mLoc)=>{if(!P)return null;day();
   const base=tuto?100:out>0?30:out<0?10:15;P.ec+=base;P.m.p++;if(out>0)P.m.w++;if(mLoc)P.m.mn=(P.m.mn||0)+1;
   const done=[];for(const m of MIS){if(!P.m.got.includes(m.id)&&(P.m[m.k]||0)>=m.n){P.m.got.push(m.id);P.ec+=m.r;done.push(m)}}
-  save();render();return{base,done,ec:P.ec}};
+  save();render();if(window.GTA&&P.m.p>=2)GTA.nudge();return{base,done,ec:P.ec}};
 window.GTC={render:()=>render(),has:()=>!!P,deck,openDeck:()=>openDeck(),dcount:()=>dIds().length,reward,addEc,grant,owns:id=>!!(P&&P.own[id]),count:f=>ownIds().filter(id=>{const c=C.find(x=>x.id===id);return c&&c.f===f}).length};
 // ----- booster -----
 const roll=(min)=>{const ks=min?['r','e','l']:['c','r','e','l'];let t=ks.reduce((a,k)=>a+W[k],0)*Math.random();for(const k of ks){if((t-=W[k])<0)return k}return'c'};

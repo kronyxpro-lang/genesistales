@@ -44,6 +44,11 @@ header.top img{width:min(420px,78vw);height:auto;display:block;margin:0 auto;mix
 .crr{display:flex;gap:10px;justify-content:flex-end}.crr button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#1a1a22;color:#eee;font:600 14px Manrope}.crr .go{background:var(--gold);color:#111;border-color:var(--gold)}
 .mini.un{box-shadow:0 0 0 2px var(--fc),0 0 10px var(--fc)}
 .fx-union{border-radius:12px;border:2px solid #fff;box-shadow:0 0 18px #fff8,inset 0 0 14px #fff6;animation:fxsil .9s ease-out forwards}
+.accb{position:absolute;top:14px;left:14px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(10,10,14,.8);display:grid;place-items:center;padding:0}
+.accb[hidden]{display:none}.accb svg{width:22px;height:22px;fill:none;stroke:#ddd;stroke-width:1.8}.accb.in{border-color:var(--gold)}.accb.in svg{stroke:var(--gold)}
+.accbox label{display:block;font:600 13px Manrope;margin:10px 0 4px;color:#ccc}.accbox p{color:#ccc}
+.accbox .lnk{background:none;border:0;color:var(--gold);font:600 13px Manrope;padding:10px 0 0;text-decoration:underline}
+#acc-form.wait{opacity:.6;pointer-events:none}
 .homemain{display:flex;flex-direction:column;align-items:center;gap:0;margin:2px 0 10px}
 .homemain small{color:var(--mute);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .homemain b{font-size:28px;line-height:1.15}
@@ -510,6 +515,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 16px 40px
 </head>
 <body>
 <header class="top band">
+  <button class="accb" id="acc-btn" hidden aria-label="Créer un compte ou se connecter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 4.5-6 8-6s6.5 1.5 8 6"/></svg></button>
   <button class="ecb ecb-top" data-ecb aria-label="Tes Éclats, ouvrir la collection"><span class="ecs" aria-hidden="true"></span><b>0</b></button>
   <img src="logo.png" alt="Genesis Tales">
   <p class="tag">Le codex du Genesis Verse : héros, Éveillés, héritiers divins et menaces cosmiques.</p>
@@ -593,6 +599,13 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 16px 40px
   <div id="duel-end" hidden></div>
   <div id="splash" class="splash" hidden><div class="sc"></div><b class="st ox"></b><p class="se"></p><div class="sn" hidden><span class="navslot"></span><p></p></div></div>
 </div>
+<div class="crd" id="acc" hidden role="dialog" aria-modal="true" aria-labelledby="acc-t"><div class="crb accbox"><h3 id="acc-t">Ton compte Genesis Tales</h3>
+<div id="acc-out"><p>Crée un compte pour garder tes cartes, tes decks, ta maîtrise et ta progression dans l’histoire, sur tous tes appareils.</p>
+<form id="acc-form"><label for="acc-email">E-mail</label><input id="acc-email" type="email" autocomplete="email" required><label for="acc-pass">Mot de passe</label><input id="acc-pass" type="password" autocomplete="current-password" minlength="6" required><p class="cre" id="acc-err" role="alert"></p>
+<div class="crr"><button type="submit" data-a="up">Créer un compte</button><button type="submit" class="go" data-a="in">Se connecter</button></div><button type="button" class="lnk" id="acc-reset">Mot de passe oublié ?</button></form></div>
+<div id="acc-inn" hidden><p>Connecté en tant que <b id="acc-mail"></b>.</p><p class="mute" id="acc-sync"></p><p>Ta progression est sauvegardée automatiquement en ligne.</p><div class="crr"><button type="button" id="acc-logout">Se déconnecter</button></div></div>
+<div class="crr" style="margin-top:8px"><button type="button" id="acc-close">Fermer</button></div></div></div>
+<div class="crd" id="acc-merge" hidden role="dialog" aria-modal="true" aria-labelledby="acc-merge-h"><div class="crb"><h3 id="acc-merge-h">Deux sauvegardes</h3><p id="acc-merge-t"></p><div class="crr" style="flex-wrap:wrap"><button type="button" data-m="local">Garder cet appareil</button><button type="button" class="go" data-m="cloud">Garder mon compte</button></div></div></div>
 <div id="dk" hidden role="dialog" aria-modal="true" aria-labelledby="dk-t"><div class="dk-top"><button class="x2" id="dk-x" aria-label="Fermer">×</button><b class="ox" id="dk-t">Mon deck</b><b class="dk-n" id="dk-n">0 / 12</b></div>
 <div class="dk-body"><div class="dk-slots" id="dk-slots"></div><div class="dk-fac" id="dk-fac"></div><p class="mute dk-note">Les places vides sont complétées automatiquement au lancement d’un duel.</p><div class="dk-act"><button class="btn" id="dk-auto">Compléter</button><button class="btn ghost" id="dk-clear">Vider</button></div>
 <div class="dk-tabs" id="dk-tabs" role="group" aria-label="Filtrer par faction"><button data-f="all">Toutes</button><button data-f="paladins">Paladins</button><button data-f="mystics">Mystics</button><button data-f="menaces">Menaces</button></div><div class="dk-list" id="dk-list"></div></div></div>
@@ -775,5 +788,8 @@ window.GT={C,F,R,art,esc,open,card,BACK,flipAnim,lgc,discover,known,avail,live,M
 <script src="game.js?v=46"></script>
 <script src="collection.js?v=46"></script>
 <script src="campaign.js?v=46"></script>
+<script>window.GT_SB={url:"",key:""};</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="account.js?v=1" defer></script>
 </body>
 </html>
