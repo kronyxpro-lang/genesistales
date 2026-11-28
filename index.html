@@ -35,6 +35,13 @@ button:focus-visible,input:focus-visible,.card:focus-visible{outline:2px solid v
 header.top{overflow:hidden;text-align:center;padding-top:28px;background:radial-gradient(70% 60% at 50% 0%,#2a2210 0%,transparent 70%)}
 header.top img{width:min(420px,78vw);height:auto;display:block;margin:0 auto;mix-blend-mode:lighten}
 .tag{color:var(--mute);margin:8px 0 0;font-size:15px}
+.crd{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px}
+.crd[hidden]{display:none!important}
+.crb{background:#111116;border:1px solid var(--line);border-radius:16px;padding:20px;width:min(340px,100%)}
+.crb h3{margin:0 0 4px;font:700 20px Oxanium}.crb p{margin:0 0 12px;color:var(--mute)}
+.crb input{width:100%;box-sizing:border-box;font:16px Manrope;padding:12px;border-radius:10px;border:1px solid var(--line);background:#000;color:#fff}
+.crb .cre{color:#ff7a7a;min-height:1.2em;margin:8px 0}
+.crr{display:flex;gap:10px;justify-content:flex-end}.crr button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#1a1a22;color:#eee;font:600 14px Manrope}.crr .go{background:var(--gold);color:#111;border-color:var(--gold)}
 .homemain{display:flex;flex-direction:column;align-items:center;gap:0;margin:2px 0 10px}
 .homemain small{color:var(--mute);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .homemain b{font-size:28px;line-height:1.15}
@@ -566,6 +573,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 16px 40px
 <div id="narr" hidden><span class="navslot"></span><div><b class="ox">Le Narrateur</b><p></p></div></div>
 <div id="coach" hidden><div class="spot"></div><div class="cbox"><div class="chead"><span class="navslot"></span><b class="ox">Le Narrateur</b><span class="cn"></span><button class="cx" aria-label="Fermer le tutoriel">×</button></div><p class="ct"></p><div class="row"><button class="btn ghost cskip">Passer</button><button class="btn cnext">Suivant</button></div></div></div>
 <div class="zv" id="zv" hidden role="dialog" aria-modal="true" aria-label="Illustration en grand"><button class="x" id="zvx" aria-label="Fermer">×</button><div class="zv-s" id="zvs"><img id="zvi" alt=""></div><div class="zv-b"><h3 id="zvn"></h3><button id="zvz">Zoom ×2</button></div></div>
+<div class="crd" id="crd" hidden role="dialog" aria-modal="true" aria-labelledby="crt"><form class="crb" id="crf"><h3 id="crt">Mode créateur</h3><p>Entre ton code secret.</p><input id="cri" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Code secret" aria-describedby="cre"><p class="cre" id="cre" role="alert"></p><div class="crr"><button type="button" id="crx">Annuler</button><button type="submit" class="go">Valider</button></div></form></div>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" id="sheet"></div></div>
 
 <script>
@@ -673,9 +681,19 @@ const drawFan=()=>{const rot=[-14,0,14],dx=[-52,0,52],m=mainCard();let ids=['thu
   $('#fan').innerHTML=ids.map((id,j)=>{const c=C.find(x=>x.id===id);return card(c,'f'+j,false).replace(/class="card([^"]*)"/,(_,x)=>`class="card${x}${m&&j===1?' fanmain':''}" style="--rar:${R[c.r][1]};transform:translateX(calc(-50% + ${dx[j]}%)) rotate(${rot[j]}deg);z-index:${j===1?2:1}"`)}).join('');
   const b=$('#homemain');if(b){if(m){const l=mlv(m.n);b.innerHTML=`<small>Ton main</small><b class="${lgc(m)}">${esc(m.n)}</b><small>Maîtrise ${l} / 5${l>=5&&TITLE[m.n]?' · '+esc(TITLE[m.n]):''}</small>`;b.hidden=false}else b.hidden=true}};
 drawFan();
-{let taps=0,tt=0;const lg=document.querySelector('header.top img');const tog=()=>{CREATOR=!CREATOR;try{localStorage.setItem('gt_creator',CREATOR?'1':'0')}catch(e){}draw();drawFac();window.GTC&&GTC.render&&GTC.render();window.GTN&&GTN.say(CREATOR?'Mode créateur activé : toutes les cartes sont visibles.':'Mode créateur désactivé : retour à la découverte normale.',3200)};
-  lg&&lg.addEventListener('click',()=>{const n=Date.now();taps=n-tt<1500?taps+1:1;tt=n;if(taps>=5){taps=0;tog()}});
-  if(location.hash==='#createur'){if(!CREATOR)setTimeout(tog,800);history.replaceState(null,'',location.pathname+location.search)}}
+{let taps=0,tt=0,fails=0,lockT=0;const lg=document.querySelector('header.top img');const tog=()=>{CREATOR=!CREATOR;try{localStorage.setItem('gt_creator',CREATOR?'1':'0')}catch(e){}draw();drawFac();window.GTC&&GTC.render&&GTC.render();window.GTN&&GTN.say(CREATOR?'Mode créateur activé : toutes les cartes sont visibles.':'Mode créateur désactivé : retour à la découverte normale.',3200)};
+  const SALT='f850b3f26c7381cb',HASH='1e814d85cf94810c4a8030a3edfc1add85086bd11a76b23eb175d52a2e26e196';
+  const sha=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  const cr=$('#crd'),ci=$('#cri'),ce=$('#cre');
+  const crClose=()=>{cr.hidden=true;ci.value='';ce.textContent=''};
+  const crOpen=()=>{cr.hidden=false;ce.textContent='';setTimeout(()=>ci.focus(),50)};
+  $('#crx').addEventListener('click',crClose);
+  $('#crf').addEventListener('submit',async e=>{e.preventDefault();if(Date.now()<lockT){ce.textContent='Trop d’essais. Réessaie dans une minute.';return}
+    let ok=false;try{ok=(await sha(ci.value.trim()))===HASH}catch(err){ce.textContent='Vérification impossible sur ce navigateur.';return}
+    if(ok){fails=0;crClose();tog()}else{fails++;ci.value='';if(fails>=5){fails=0;lockT=Date.now()+60000;ce.textContent='Trop d’essais. Réessaie dans une minute.'}else ce.textContent='Code incorrect.'}});
+  cr.addEventListener('keydown',e=>{if(e.key==='Escape')crClose()});
+  lg&&lg.addEventListener('click',()=>{const n=Date.now();taps=n-tt<1500?taps+1:1;tt=n;if(taps>=5){taps=0;CREATOR?tog():crOpen()}});
+  if(location.hash==='#createur')history.replaceState(null,'',location.pathname+location.search)}
 $('#fan').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)open(b.dataset.id)});
 // filtres
 let fil='all',q='';
